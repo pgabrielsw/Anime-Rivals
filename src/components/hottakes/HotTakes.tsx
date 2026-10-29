@@ -4,7 +4,6 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { ANIMES } from "@/data/animes";
 import {
   TAG_STYLES,
@@ -14,7 +13,7 @@ import {
   type HotTakeMap,
 } from "@/lib/hot-takes";
 import { cn } from "@/lib/utils";
-import { HotTakeCard } from "./HotTakeCard";
+import { HotTakeCard, RatingSeal } from "./HotTakeCard";
 
 const animeById = Object.fromEntries(ANIMES.map((a) => [a.id, a]));
 
