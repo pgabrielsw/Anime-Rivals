@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ANIMES } from "@/data/animes";
+import { ANIMES, type Anime } from "@/data/animes";
 import {
   SLOT_COUNT,
   createEmptySlots,
@@ -9,6 +9,8 @@ import {
   placeAnime,
 } from "@/lib/blind-ranking";
 import { OPINION_TAGS, isValidRating, loadHotTakes } from "@/lib/hot-takes";
+
+const [first0, second0] = ANIMES as [Anime, Anime];
 
 describe("Blind ranking", () => {
   it("has 10 empty slots at the start", () => {
@@ -31,9 +33,9 @@ describe("Blind ranking", () => {
   });
 
   it("an occupied slot cannot be changed", () => {
-    const first = placeAnime(createEmptySlots(), 0, ANIMES[0]);
-    const second = placeAnime(first, 0, ANIMES[1]);
-    expect(second[0]?.id).toBe(ANIMES[0].id);
+    const first = placeAnime(createEmptySlots(), 0, first0);
+    const second = placeAnime(first, 0, second0);
+    expect(second[0]?.id).toBe(first0.id);
   });
 
   it("the round completes only when all 10 slots are filled", () => {
@@ -41,7 +43,7 @@ describe("Blind ranking", () => {
     const queue = createRoundQueue(ANIMES);
     queue.slice(0, 9).forEach((a, i) => (slots = placeAnime(slots, i, a)));
     expect(isRoundComplete(slots)).toBe(false);
-    slots = placeAnime(slots, 9, queue[9]);
+    slots = placeAnime(slots, 9, queue[9]!);
     expect(isRoundComplete(slots)).toBe(true);
   });
 });

@@ -13,7 +13,9 @@ export function createRoundQueue(pool: Anime[], random: () => number = Math.rand
   const copy = [...pool];
   for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
+    const tmp = copy[i]!;
+    copy[i] = copy[j]!;
+    copy[j] = tmp;
   }
   return copy.slice(0, SLOT_COUNT);
 }

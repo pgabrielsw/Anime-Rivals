@@ -26,7 +26,7 @@ import { cn } from "@/lib/utils";
 
 type Props = {
   anime: Anime;
-  saved?: HotTake;
+  saved?: HotTake | undefined;
   onSave: (take: Omit<HotTake, "updatedAt">) => void;
 };
 
