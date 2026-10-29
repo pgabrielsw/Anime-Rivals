@@ -163,8 +163,8 @@ export function BlindRanking() {
                   <span className="pointer-events-none absolute inset-0 scanlines opacity-30" aria-hidden />
                   <span
                     className={cn(
-                      "relative w-12 shrink-0 text-center font-hud font-black tabular-nums transition-transform duration-300 group-hover:scale-110",
-                      honor ? "text-4xl sm:text-5xl" : "text-3xl",
+                      "relative shrink-0 text-center font-hud font-black tabular-nums transition-transform duration-300 group-hover:scale-110",
+                      honor ? "w-16 text-4xl sm:w-20 sm:text-5xl" : "w-12 text-3xl",
                       rankGlow(position, locked),
                       !locked && !honor && "group-hover:glow-text-cyan",
                     )}

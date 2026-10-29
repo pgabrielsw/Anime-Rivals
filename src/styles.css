@@ -194,8 +194,11 @@
       linear-gradient(90deg, color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px);
     background-size:
       100% 100%,
+      100% 100%,
+      100% 100%,
       44px 44px,
       44px 44px;
+    background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat;
     background-attachment: fixed;
     color: var(--color-foreground);
     font-family: var(--font-sans);
