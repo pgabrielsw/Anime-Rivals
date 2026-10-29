@@ -9,11 +9,11 @@ export const OPINION_TAGS = [
 export type OpinionTag = (typeof OPINION_TAGS)[number];
 
 export const TAG_STYLES: Record<OpinionTag, string> = {
-  "Aclamação Imparável": "border-tag-acclaim/50 bg-tag-acclaim/15 text-tag-acclaim",
-  Superestimado: "border-tag-overrated/50 bg-tag-overrated/15 text-tag-overrated",
-  Subestimado: "border-tag-underrated/50 bg-tag-underrated/15 text-tag-underrated",
-  "Obra-Prima": "border-tag-masterpiece/50 bg-tag-masterpiece/15 text-tag-masterpiece",
-  Decepcionante: "border-tag-disappointing/50 bg-tag-disappointing/15 text-tag-disappointing",
+  "Aclamação Imparável": "tag-glow border-tag-acclaim/70 bg-tag-acclaim/15 text-tag-acclaim",
+  Superestimado: "tag-glow border-tag-overrated/70 bg-tag-overrated/15 text-tag-overrated",
+  Subestimado: "tag-glow border-tag-underrated/70 bg-tag-underrated/15 text-tag-underrated",
+  "Obra-Prima": "tag-glow border-tag-masterpiece/70 bg-tag-masterpiece/15 text-tag-masterpiece",
+  Decepcionante: "tag-glow border-tag-disappointing/70 bg-tag-disappointing/15 text-tag-disappointing",
 };
 
 export const RATINGS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
