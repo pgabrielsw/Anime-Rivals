@@ -7,7 +7,7 @@ export type Anime = {
 };
 
 const cover = (path: string) =>
-  `https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/${path}`;
+  `https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/${path}`;
 
 export const ANIMES: Anime[] = [
   { id: "aot", title: "Attack on Titan", image: cover("bx16498-buvcRTBx4NSm.jpg"), genre: "Ação", year: 2013 },

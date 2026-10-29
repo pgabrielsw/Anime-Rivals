@@ -85,7 +85,7 @@ export function HotTakeCard({ anime, saved, onSave }: Props) {
 
       <form onSubmit={handleSubmit} className="flex flex-1 flex-col gap-3 p-4">
         <div className="grid grid-cols-[88px_1fr] gap-2">
-          <Select value={rating} onValueChange={setRating}>
+          <Select value={rating} onValueChange={(v) => v && setRating(v)}>
             <SelectTrigger aria-label={`Nota para ${anime.title}`}>
               <SelectValue placeholder="Nota" />
             </SelectTrigger>
@@ -97,7 +97,7 @@ export function HotTakeCard({ anime, saved, onSave }: Props) {
               ))}
             </SelectContent>
           </Select>
-          <Select value={tag} onValueChange={setTag}>
+          <Select value={tag} onValueChange={(v) => v && setTag(v)}>
             <SelectTrigger aria-label={`Opinião sobre ${anime.title}`}>
               <SelectValue placeholder="Sua opinião" />
             </SelectTrigger>
