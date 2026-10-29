@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Check, Flame } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -49,7 +49,7 @@ export function HotTakeCard({ anime, saved, onSave }: Props) {
     saved.tag !== tag ||
     saved.comment !== comment.trim();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!canSave) return;
     onSave({
