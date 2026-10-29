@@ -16,8 +16,8 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
-        hot: "bg-fire text-primary-foreground font-bold shadow-hot hover:brightness-110 active:translate-y-px",
-        ink: "border-2 border-foreground bg-highlight text-highlight-foreground font-bold shadow-ink hover:-translate-y-0.5 hover:shadow-highlight transition-all active:translate-y-0",
+        hot: "bg-neon text-primary-foreground font-bold uppercase tracking-wide shadow-neon transition-all duration-300 hover:-translate-y-0.5 hover:shadow-neon-strong hover:brightness-110 active:translate-y-0",
+        neon: "glass text-highlight font-bold uppercase tracking-wide transition-all duration-300 hover:border-highlight hover:bg-highlight/10 hover:shadow-cyan",
       },
       size: {
         default: "h-9 px-4 py-2",

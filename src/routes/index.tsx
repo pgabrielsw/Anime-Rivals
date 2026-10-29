@@ -29,34 +29,35 @@ export const Route = createFileRoute("/")({
 function Index() {
   return (
     <div className="min-h-screen">
-      <header className="border-b-2 border-border">
-        <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-6 sm:px-6 sm:py-8">
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-highlight">
-            アニメ · sem filtro
+      <header className="relative border-b border-glass-border">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-neon opacity-70 shadow-neon" aria-hidden />
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-7 sm:px-6 sm:py-10">
+          <p className="font-hud text-[10px] font-bold uppercase tracking-[0.35em] glow-text-cyan sm:text-xs">
+            アニメ // Sem filtro // v2.0
           </p>
-          <h1 className="font-display text-3xl uppercase leading-none sm:text-5xl">
-            Anime <span className="text-fire">Hot Takes</span>
+          <h1 className="font-display text-3xl uppercase leading-[1.05] sm:text-5xl lg:text-6xl">
+            <span className="text-neon">Anime Hot Takes</span>
             <span className="text-muted-foreground"> &amp; </span>
-            Blind Ranking
+            <span className="block sm:inline">Blind Ranking</span>
           </h1>
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
         <Tabs defaultValue="blind">
-          <TabsList className="mb-6 h-auto w-full border-2 border-border bg-card p-1.5 sm:w-auto">
-            <TabsTrigger value="blind" className="flex-1 gap-2 px-4 py-2 font-bold sm:flex-none">
+          <TabsList className="glass mb-8 h-auto w-full rounded-xl p-1.5 sm:w-auto">
+            <TabsTrigger value="blind" className="flex-1 gap-2 rounded-lg px-5 py-2.5 font-hud text-xs font-bold uppercase sm:flex-none">
               <EyeOff className="h-4 w-4" /> Blind Ranking
             </TabsTrigger>
-            <TabsTrigger value="hot" className="flex-1 gap-2 px-4 py-2 font-bold sm:flex-none">
+            <TabsTrigger value="hot" className="flex-1 gap-2 rounded-lg px-5 py-2.5 font-hud text-xs font-bold uppercase sm:flex-none">
               <Flame className="h-4 w-4" /> Hot Takes
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="blind">
+          <TabsContent value="blind" className="animate-in fade-in-0 slide-in-from-bottom-2 duration-300">
             <BlindRanking />
           </TabsContent>
-          <TabsContent value="hot">
+          <TabsContent value="hot" className="animate-in fade-in-0 slide-in-from-bottom-2 duration-300">
             <HotTakes />
           </TabsContent>
         </Tabs>

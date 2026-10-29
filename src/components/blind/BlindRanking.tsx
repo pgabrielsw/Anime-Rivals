@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { Lock, RotateCcw, Shuffle, Trophy } from "lucide-react";
+import { Crown, Lock, RotateCcw, Shuffle, Trophy } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -24,11 +23,12 @@ import {
 } from "@/lib/blind-ranking";
 import { cn } from "@/lib/utils";
 
-function rankColor(position: number) {
-  if (position === 1) return "text-gold";
-  if (position === 2) return "text-silver";
-  if (position === 3) return "text-bronze";
-  return "text-muted-foreground";
+function rankGlow(position: number, filled: boolean) {
+  if (position === 1) return "glow-text-gold";
+  if (!filled) return "glow-text-dim";
+  if (position === 2) return "glow-text-cyan";
+  if (position === 3) return "glow-text-pink";
+  return "glow-text-purple";
 }
 
 export function BlindRanking() {
@@ -58,87 +58,90 @@ export function BlindRanking() {
     const next = placeAnime(slots, index, current);
     setSlots(next);
     setLastPlaced(index);
-    if (isRoundComplete(next)) setShowResult(true);
+    if (isRoundComplete(next)) setTimeout(() => setShowResult(true), 450);
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,380px)_1fr] lg:gap-10">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,380px)_1fr] lg:gap-10">
       {/* Próximo anime */}
       <section aria-labelledby="next-anime" className="lg:sticky lg:top-6 lg:self-start">
-        <Card className="relative overflow-hidden border-2 border-border bg-card p-5">
-          <div className="pointer-events-none absolute inset-0 speed-lines opacity-60" aria-hidden />
-          <div className="relative">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 id="next-anime" className="font-display text-lg uppercase">
-                Próximo Anime
-              </h2>
-              <Badge className="border-foreground bg-highlight text-highlight-foreground font-bold">
-                {Math.min(placed + 1, SLOT_COUNT)} / {SLOT_COUNT}
-              </Badge>
-            </div>
+        <div className="glass rounded-2xl p-5 sm:p-6">
+          <div className="mb-5 flex items-center justify-between">
+            <h2 id="next-anime" className="font-hud text-sm font-bold uppercase text-neon">
+              Próximo Anime
+            </h2>
+            <Badge variant="outline" className="glass font-hud text-highlight">
+              {Math.min(placed + 1, SLOT_COUNT).toString().padStart(2, "0")} / {SLOT_COUNT}
+            </Badge>
+          </div>
 
-            {current ? (
-              <div key={current.id} className="animate-card-drop">
-                <div className="relative mx-auto aspect-[3/4] w-full max-w-[260px] overflow-hidden rounded-lg border-2 border-foreground shadow-ink">
+          {current ? (
+            <div key={current.id} className="animate-card-drop">
+              <div className="glow-frame mx-auto w-full max-w-[260px] rounded-2xl">
+                <div className="relative aspect-[3/4] overflow-hidden rounded-[calc(1rem-2px)] bg-popover">
                   <img
                     src={current.image}
                     alt={`Capa de ${current.title}`}
                     className="h-full w-full object-cover"
                   />
+                  <div className="absolute inset-0 scanlines opacity-40" aria-hidden />
                   <div className="absolute inset-0 bg-cover-fade" aria-hidden />
                   <div className="absolute inset-x-0 bottom-0 p-4">
-                    <Badge variant="outline" className="mb-2 border-highlight/60 bg-background/70 text-highlight">
+                    <Badge variant="outline" className="tag-glow mb-2 border-highlight/70 bg-background/60 text-highlight">
                       {current.genre}
                     </Badge>
                     <p className="font-display text-xl leading-tight">{current.title}</p>
-                    <p className="text-xs text-muted-foreground">{current.year}</p>
+                    <p className="font-hud text-xs text-muted-foreground">{current.year}</p>
                   </div>
                 </div>
-                <p className="mt-4 text-center text-sm text-muted-foreground">
-                  Escolha uma posição. Sem volta — você não sabe o que vem depois.
-                </p>
               </div>
-            ) : complete ? (
-              <div className="flex flex-col items-center gap-4 py-10 text-center">
-                <Trophy className="h-12 w-12 text-gold" />
-                <p className="font-display text-xl">Ranking fechado!</p>
-                <div className="flex flex-wrap justify-center gap-2">
-                  <Button variant="outline" onClick={() => setShowResult(true)}>
-                    Ver resultado
-                  </Button>
-                  <Button variant="hot" onClick={startRound}>
-                    <RotateCcw /> Reiniciar Jogo
-                  </Button>
-                </div>
+              <p className="mt-5 text-center text-sm text-muted-foreground">
+                Escolha uma posição. Sem volta — você não sabe o que vem depois.
+              </p>
+            </div>
+          ) : complete ? (
+            <div className="flex flex-col items-center gap-4 py-10 text-center">
+              <Trophy className="h-14 w-14 animate-float-soft text-gold drop-shadow-[0_0_14px_var(--gold)]" />
+              <p className="font-display text-2xl text-gold">Ranking fechado!</p>
+              <div className="flex flex-wrap justify-center gap-3">
+                <Button variant="neon" onClick={() => setShowResult(true)}>
+                  Ver resultado
+                </Button>
+                <Button variant="hot" onClick={startRound}>
+                  <RotateCcw /> Reiniciar Jogo
+                </Button>
               </div>
-            ) : (
-              <div className="mx-auto aspect-[3/4] w-full max-w-[260px] animate-pulse rounded-lg bg-muted" />
-            )}
+            </div>
+          ) : (
+            <div className="mx-auto aspect-[3/4] w-full max-w-[260px] animate-pulse rounded-2xl bg-muted" />
+          )}
 
-            {!complete && (
-              <Button variant="ghost" size="sm" onClick={startRound} className="mt-3 w-full text-muted-foreground">
-                <Shuffle /> Nova rodada
-              </Button>
-            )}
-          </div>
-        </Card>
+          {!complete && (
+            <Button variant="ghost" size="sm" onClick={startRound} className="mt-4 w-full text-muted-foreground hover:text-highlight">
+              <Shuffle /> Nova rodada
+            </Button>
+          )}
+        </div>
       </section>
 
       {/* Slots */}
       <section aria-labelledby="slots-title">
-        <div className="mb-4 flex items-end justify-between gap-4">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
           <h2 id="slots-title" className="font-display text-2xl uppercase sm:text-3xl">
-            Seu Top <span className="text-fire">10</span>
+            Seu Top <span className="text-neon">10</span>
           </h2>
-          <p className="text-sm text-muted-foreground">{placed} de {SLOT_COUNT} preenchidos</p>
+          <p className="font-hud text-xs uppercase text-muted-foreground">
+            {placed}/{SLOT_COUNT} desbloqueados
+          </p>
         </div>
 
-        <ol className="grid gap-3 sm:grid-cols-2">
+        <ol className="grid gap-3 sm:grid-cols-2 sm:gap-4">
           {slots.map((anime, index) => {
             const position = index + 1;
             const locked = anime !== null;
+            const honor = position === 1;
             return (
-              <li key={position}>
+              <li key={position} className={cn(honor && "sm:col-span-2")}>
                 <button
                   type="button"
                   onClick={() => handlePlace(index)}
@@ -149,37 +152,66 @@ export function BlindRanking() {
                       : `Colocar no ${position}º lugar`
                   }
                   className={cn(
-                    "group flex h-20 w-full items-center gap-3 rounded-lg border-2 px-3 text-left transition-all",
-                    locked
-                      ? "cursor-not-allowed border-border bg-card"
-                      : "border-dashed border-border bg-transparent halftone hover:-translate-y-0.5 hover:border-primary hover:bg-primary/10 hover:shadow-hot disabled:hover:translate-y-0",
-                    lastPlaced === index && "animate-slot-stamp border-highlight",
+                    "arcade-slot group relative flex w-full items-center gap-3 overflow-hidden rounded-xl px-3 text-left sm:gap-4 sm:px-4",
+                    honor ? "arcade-slot-gold h-24 sm:h-28" : "h-20",
+                    !locked && "arcade-slot-open cursor-pointer",
+                    locked && "cursor-default",
+                    !locked && !current && "cursor-not-allowed opacity-70",
+                    lastPlaced === index && "animate-slot-lock",
                   )}
                 >
+                  <span className="pointer-events-none absolute inset-0 scanlines opacity-30" aria-hidden />
                   <span
                     className={cn(
-                      "w-12 shrink-0 text-center font-display text-3xl tabular-nums",
-                      locked ? rankColor(position) : "text-muted-foreground group-hover:text-primary",
+                      "relative shrink-0 text-center font-hud font-black tabular-nums transition-transform duration-300 group-hover:scale-110",
+                      honor ? "w-20 text-4xl sm:w-24 sm:text-5xl" : "w-12 text-3xl",
+                      rankGlow(position, locked),
+                      !locked && !honor && "group-hover:glow-text-cyan",
                     )}
                   >
-                    {position}
+                    {position.toString().padStart(2, "0")}
                   </span>
+
                   {anime ? (
-                    <>
+                    <span key={anime.id} className="animate-slot-content relative flex min-w-0 flex-1 items-center gap-3">
                       <img
                         src={anime.image}
                         alt=""
-                        className="h-14 w-10 shrink-0 rounded object-cover"
+                        className={cn(
+                          "shrink-0 rounded-md object-cover",
+                          honor ? "h-20 w-14 ring-2 ring-gold" : "h-14 w-10 ring-1 ring-glass-border",
+                        )}
                       />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate font-bold">{anime.title}</span>
+                        {honor && (
+                          <span className="font-hud text-[10px] uppercase tracking-widest text-gold">
+                            Lugar de Honra
+                          </span>
+                        )}
+                        <span className={cn("block truncate font-bold", honor && "text-lg")}>{anime.title}</span>
                         <span className="block text-xs text-muted-foreground">{anime.genre}</span>
                       </span>
-                      <Lock className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-                    </>
+                      {honor ? (
+                        <Crown className="h-6 w-6 shrink-0 text-gold drop-shadow-[0_0_8px_var(--gold)]" aria-hidden />
+                      ) : (
+                        <Lock className="h-4 w-4 shrink-0 text-highlight/70" aria-hidden />
+                      )}
+                    </span>
                   ) : (
-                    <span className="text-sm text-muted-foreground group-hover:text-foreground">
-                      {current ? "Colocar aqui" : "Vazio"}
+                    <span className="relative flex flex-1 items-center justify-between gap-2">
+                      <span className="flex flex-col">
+                        {honor && (
+                          <span className="flex items-center gap-1.5 font-hud text-xs uppercase tracking-widest text-gold">
+                            <Crown className="h-3.5 w-3.5" /> Lugar de Honra
+                          </span>
+                        )}
+                        <span className="text-sm text-muted-foreground transition-colors group-hover:text-foreground">
+                          {current ? "Colocar aqui" : "Vazio"}
+                        </span>
+                      </span>
+                      <span className="font-hud text-[10px] uppercase tracking-widest text-muted-foreground/60 transition-colors group-hover:text-highlight">
+                        {current ? "Insert ▸" : "—"}
+                      </span>
                     </span>
                   )}
                 </button>
@@ -190,25 +222,32 @@ export function BlindRanking() {
       </section>
 
       <Dialog open={showResult} onOpenChange={setShowResult}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto border-2 border-foreground sm:max-w-md">
+        <DialogContent className="glass-strong max-h-[90vh] overflow-y-auto shadow-neon sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="font-display text-2xl uppercase">
-              Ranking <span className="text-fire">final</span>
+              Ranking <span className="text-neon">final</span>
             </DialogTitle>
             <DialogDescription>Às cegas, sem arrependimentos. Esse é o seu Top 10.</DialogDescription>
           </DialogHeader>
           <ol className="space-y-2">
             {slots.map((anime, index) =>
               anime ? (
-                <li key={anime.id} className="flex items-center gap-3 rounded-md bg-muted/60 p-2">
-                  <span className={cn("w-8 text-center font-display text-xl", rankColor(index + 1))}>
-                    {index + 1}
+                <li
+                  key={anime.id}
+                  className={cn(
+                    "glass flex items-center gap-3 rounded-lg p-2",
+                    index === 0 && "arcade-slot-gold",
+                  )}
+                >
+                  <span className={cn("w-9 text-center font-hud text-lg font-black", rankGlow(index + 1, true))}>
+                    {(index + 1).toString().padStart(2, "0")}
                   </span>
                   <img src={anime.image} alt="" className="h-12 w-9 rounded object-cover" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-bold">{anime.title}</span>
                     <span className="block text-xs text-muted-foreground">{anime.genre}</span>
                   </span>
+                  {index === 0 && <Crown className="h-5 w-5 text-gold" aria-hidden />}
                 </li>
               ) : null,
             )}

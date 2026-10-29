@@ -3,7 +3,6 @@ import { Check, Flame } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -29,6 +28,32 @@ type Props = {
   saved?: HotTake | undefined;
   onSave: (take: Omit<HotTake, "updatedAt">) => void;
 };
+
+export function RatingSeal({ rating, size = "md" }: { rating?: number | undefined; size?: "sm" | "md" }) {
+  const top = rating !== undefined && rating >= 9;
+  return (
+    <div
+      className={cn(
+        "rating-seal shrink-0 font-hud font-black",
+        rating === undefined ? "rating-seal-empty" : top && "rating-seal-gold",
+        size === "md" ? "h-14 w-14" : "h-10 w-10",
+      )}
+      aria-label={rating === undefined ? "Sem nota" : `Nota ${rating} de 10`}
+    >
+      <span className="flex flex-col items-center leading-none">
+        <span
+          className={cn(
+            size === "md" ? "text-lg" : "text-sm",
+            rating === undefined ? "text-muted-foreground" : top ? "glow-text-gold" : "glow-text-cyan",
+          )}
+        >
+          {rating ?? "?"}
+        </span>
+        {size === "md" && <span className="mt-0.5 text-[8px] text-muted-foreground">/10</span>}
+      </span>
+    </div>
+  );
+}
 
 export function HotTakeCard({ anime, saved, onSave }: Props) {
   const [rating, setRating] = useState<string>(saved ? String(saved.rating) : "");
@@ -61,7 +86,7 @@ export function HotTakeCard({ anime, saved, onSave }: Props) {
   };
 
   return (
-    <Card className="group flex flex-col overflow-hidden border-2 border-border bg-card transition-all hover:border-primary/60">
+    <article className="glass group flex flex-col overflow-hidden rounded-2xl transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:shadow-neon">
       <div className="relative aspect-[16/10] overflow-hidden">
         <img
           src={anime.image}
@@ -70,13 +95,11 @@ export function HotTakeCard({ anime, saved, onSave }: Props) {
           className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-cover-fade" aria-hidden />
-        {saved && (
-          <div className="absolute right-3 top-3 flex h-12 w-12 flex-col items-center justify-center rounded-full border-2 border-foreground bg-highlight font-display leading-none text-highlight-foreground shadow-ink">
-            <span className="text-lg">{saved.rating}</span>
-          </div>
-        )}
+        <div className="absolute right-3 top-3">
+          <RatingSeal rating={saved?.rating} />
+        </div>
         <div className="absolute inset-x-0 bottom-0 p-4">
-          <Badge variant="outline" className="mb-1 border-highlight/60 bg-background/70 text-highlight">
+          <Badge variant="outline" className="mb-1.5 border-highlight/60 bg-background/60 text-highlight">
             {anime.genre}
           </Badge>
           <h3 className="font-display text-lg leading-tight">{anime.title}</h3>
@@ -84,24 +107,24 @@ export function HotTakeCard({ anime, saved, onSave }: Props) {
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-1 flex-col gap-3 p-4">
-        <div className="grid grid-cols-[88px_1fr] gap-2">
+        <div className="grid grid-cols-[92px_1fr] gap-2">
           <Select value={rating} onValueChange={(v) => v && setRating(v)}>
-            <SelectTrigger aria-label={`Nota para ${anime.title}`}>
+            <SelectTrigger aria-label={`Nota para ${anime.title}`} className="glass font-hud">
               <SelectValue placeholder="Nota" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="glass-strong">
               {RATINGS.map((r) => (
-                <SelectItem key={r} value={String(r)}>
+                <SelectItem key={r} value={String(r)} className="font-hud">
                   {r} / 10
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
           <Select value={tag} onValueChange={(v) => v && setTag(v)}>
-            <SelectTrigger aria-label={`Opinião sobre ${anime.title}`}>
+            <SelectTrigger aria-label={`Opinião sobre ${anime.title}`} className="glass">
               <SelectValue placeholder="Sua opinião" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="glass-strong">
               {OPINION_TAGS.map((t) => (
                 <SelectItem key={t} value={t}>
                   {t}
@@ -118,8 +141,9 @@ export function HotTakeCard({ anime, saved, onSave }: Props) {
             placeholder="Seu hot take em uma frase..."
             aria-label={`Comentário sobre ${anime.title}`}
             maxLength={COMMENT_MAX}
+            className="glass"
           />
-          <p className="mt-1 text-right text-xs text-muted-foreground tabular-nums">
+          <p className="mt-1 text-right font-hud text-[10px] text-muted-foreground tabular-nums">
             {comment.length}/{COMMENT_MAX}
           </p>
         </div>
@@ -132,7 +156,12 @@ export function HotTakeCard({ anime, saved, onSave }: Props) {
           ) : (
             <span className="text-xs text-muted-foreground">Ainda sem opinião</span>
           )}
-          <Button type="submit" variant={saved && !dirty ? "outline" : "hot"} size="sm" disabled={!canSave || !dirty}>
+          <Button
+            type="submit"
+            variant={saved && !dirty ? "neon" : "hot"}
+            size="sm"
+            disabled={!canSave || !dirty}
+          >
             {saved && !dirty ? (
               <>
                 <Check /> Salvo
@@ -145,6 +174,6 @@ export function HotTakeCard({ anime, saved, onSave }: Props) {
           </Button>
         </div>
       </form>
-    </Card>
+    </article>
   );
 }
