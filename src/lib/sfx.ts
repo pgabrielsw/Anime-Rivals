@@ -63,7 +63,10 @@ type Tone = {
   volume?: number;
 };
 
-function tone(ac: AudioContext, { freq, endFreq, start = 0, duration, type = "sine", volume = 0.12 }: Tone) {
+function tone(
+  ac: AudioContext,
+  { freq, endFreq, start = 0, duration, type = "sine", volume = 0.12 }: Tone,
+) {
   const t0 = ac.currentTime + start;
   const osc = ac.createOscillator();
   const gain = ac.createGain();

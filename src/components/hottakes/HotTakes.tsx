@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { Flame, ImageDown, Pencil, SlidersHorizontal, Trash2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Cloud, Flame, ImageDown, Pencil, SlidersHorizontal, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -11,17 +11,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { ApiError } from "@/components/ApiStatus";
 import { CoverImage } from "@/components/CoverImage";
+import { GuestBanner } from "@/components/auth/GuestBanner";
 import type { Anime } from "@/data/animes";
+import { useHotTakes } from "@/hooks/use-hot-takes";
 import {
   OPINION_TAGS,
   TAG_STYLES,
   TAKE_SORTS,
-  loadHotTakes,
-  saveHotTakes,
   sortAndFilterTakes,
   type HotTake,
-  type HotTakeMap,
   type TagFilter,
   type TakeSort,
 } from "@/lib/hot-takes";
@@ -33,46 +33,41 @@ import { HotTakeShareDialog } from "./HotTakeShareDialog";
 import { RatingSeal } from "./RatingSeal";
 
 export function HotTakes() {
-  const [takes, setTakes] = useState<HotTakeMap>({});
-  const [loaded, setLoaded] = useState(false);
+  const store = useHotTakes();
+  const { takes } = store;
   const [sort, setSort] = useState<TakeSort>("recent");
   const [tagFilter, setTagFilter] = useState<TagFilter>("all");
   const [formAnime, setFormAnime] = useState<Anime | null>(null);
   const [sharingId, setSharingId] = useState<string | null>(null);
 
-  useEffect(() => {
-    setTakes(loadHotTakes(window.localStorage));
-    setLoaded(true);
-  }, []);
-
-  useEffect(() => {
-    if (loaded) saveHotTakes(window.localStorage, takes);
-  }, [takes, loaded]);
-
   const handleSave = (take: Omit<HotTake, "updatedAt">) => {
     const isUpdate = Boolean(takes[take.animeId]);
-    setTakes((prev) => ({ ...prev, [take.animeId]: { ...take, updatedAt: Date.now() } }));
     playPop(take.rating);
     toast.success(isUpdate ? "Opinião atualizada" : "Opinião salva 🔥", {
-      description: take.anime.title,
+      description:
+        store.mode === "cloud" ? `${take.anime.title} · salva na sua conta` : take.anime.title,
+    });
+    void store.save(take).then((ok) => {
+      if (!ok)
+        toast.error("Não deu para salvar na sua conta. Tente de novo.", {
+          description: take.anime.title,
+        });
     });
   };
 
   const handleDelete = (animeId: string) => {
     const removed = takes[animeId];
     if (!removed) return;
-    setTakes((prev) => {
-      const next = { ...prev };
-      delete next[animeId];
-      return next;
-    });
     playClick();
-    toast("Opinião excluída", {
-      description: removed.anime.title,
-      action: {
-        label: "Desfazer",
-        onClick: () => setTakes((prev) => ({ ...prev, [animeId]: removed })),
-      },
+    void store.remove(animeId).then((ok) => {
+      if (!ok) {
+        toast.error("Não deu para excluir agora. Tente de novo.");
+        return;
+      }
+      toast("Opinião excluída", {
+        description: removed.anime.title,
+        action: { label: "Desfazer", onClick: () => void store.save(removed) },
+      });
     });
   };
 
@@ -93,6 +88,7 @@ export function HotTakes() {
         <h2 id="hot-grid" className="mb-5 font-display text-2xl uppercase sm:text-3xl">
           Dê sua <span className="text-neon">opinião</span>
         </h2>
+        {store.mode === "local" && store.ready && <GuestBanner className="mb-5" />}
         <AnimeSearch takes={takes} onOpen={setFormAnime} onShare={setSharingId} />
       </section>
 
@@ -106,6 +102,9 @@ export function HotTakes() {
               <h2 id="my-takes" className="flex items-center gap-2 font-display text-lg uppercase">
                 <Flame className="h-5 w-5 text-neon-pink drop-shadow-[0_0_8px_var(--neon-pink)]" />
                 <span className="text-neon">Minhas Opiniões</span>
+                {store.mode === "cloud" && (
+                  <Cloud className="h-4 w-4 text-highlight" aria-label="Salvas na sua conta" />
+                )}
               </h2>
               <Badge className="bg-neon font-hud text-primary-foreground shadow-neon">
                 {all.length}
@@ -147,7 +146,20 @@ export function HotTakes() {
               </div>
             )}
 
-            {all.length === 0 ? (
+            {store.error ? (
+              <ApiError
+                error={store.error}
+                onRetry={store.retry}
+                title="Não deu para carregar"
+                message="Suas opiniões estão na sua conta, mas não chegaram agora."
+              />
+            ) : store.loading ? (
+              <div className="space-y-2.5" aria-label="Carregando opiniões">
+                {Array.from({ length: 3 }, (_, i) => (
+                  <div key={i} className="skeleton-shimmer h-20 rounded-xl" />
+                ))}
+              </div>
+            ) : all.length === 0 ? (
               <div className="rounded-xl border border-dashed border-glass-border p-6 text-center scanlines">
                 <p className="font-bold">Nenhuma opinião ainda.</p>
                 <p className="mt-1 text-sm text-muted-foreground">
