@@ -279,7 +279,7 @@ export function BlindRanking() {
           </DialogHeader>
 
           {champion && (
-            <div className="animate-champion flex flex-col items-center gap-3 text-center">
+            <div className="animate-champion mt-5 flex flex-col items-center gap-3 text-center">
               <div className="relative">
                 <Crown className="absolute -top-7 left-1/2 h-9 w-9 -translate-x-1/2 animate-float-soft text-gold drop-shadow-[0_0_12px_var(--gold)]" />
                 <div className="rounded-2xl bg-gold p-[3px] shadow-gold">
@@ -322,16 +322,21 @@ export function BlindRanking() {
 
           <div className="grid gap-2 sm:grid-cols-2">
             {image.error ? (
-              <Button variant="neon" onClick={image.retry}>
+              <Button variant="neon" onClick={image.retry} className="h-auto min-h-9 whitespace-normal py-2">
                 <RefreshCw /> Tentar de novo
               </Button>
             ) : (
-              <Button variant="neon" onClick={handleExport} disabled={!image.blob || image.busy}>
+              <Button
+                variant="neon"
+                onClick={handleExport}
+                disabled={!image.blob || image.busy}
+                className="h-auto min-h-9 whitespace-normal py-2"
+              >
                 {image.busy || !image.blob ? <Loader2 className="animate-spin" /> : <ImageDown />}
                 Exportar Ranking em Imagem
               </Button>
             )}
-            <Button variant="neon" onClick={handleCopy}>
+            <Button variant="neon" onClick={handleCopy} className="h-auto min-h-9 whitespace-normal py-2">
               <Copy /> Copiar Texto do Ranking
             </Button>
           </div>
