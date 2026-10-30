@@ -18,7 +18,8 @@ export const Route = createFileRoute("/auth")({
       { title: "Entrar ou criar conta — Anime Rivals" },
       {
         name: "description",
-        content: "Entre no Anime Rivals para guardar suas opiniões polêmicas e o histórico dos seus rankings às cegas.",
+        content:
+          "Entre no Anime Rivals para guardar suas opiniões polêmicas e o histórico dos seus rankings às cegas.",
       },
       { property: "og:title", content: "Entrar no Anime Rivals" },
       { property: "og:description", content: "Guarde suas opiniões e rankings de anime na nuvem." },
@@ -34,7 +35,8 @@ type Mode = "signin" | "signup" | "forgot";
 function friendlyAuthError(message: string) {
   const m = message.toLowerCase();
   if (m.includes("invalid login")) return "Email ou senha incorretos.";
-  if (m.includes("email not confirmed")) return "Confirme seu email antes de entrar — veja sua caixa de entrada.";
+  if (m.includes("email not confirmed"))
+    return "Confirme seu email antes de entrar — veja sua caixa de entrada.";
   if (m.includes("already registered")) return "Esse email já tem conta. Tente entrar.";
   if (m.includes("password")) return "A senha precisa ter pelo menos 6 caracteres.";
   if (m.includes("rate")) return "Muitas tentativas. Espere um pouco e tente de novo.";
@@ -90,7 +92,9 @@ function AuthPage() {
   };
 
   const handleSocial = async (provider: "google" | "lovable") => {
-    const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin });
+    const result = await lovable.auth.signInWithOAuth(provider, {
+      redirect_uri: window.location.origin,
+    });
     if (result.error) {
       toast.error("Não deu para entrar agora. Tente de novo.");
       return;
@@ -151,7 +155,9 @@ function AuthPage() {
                         onClick={() => setMode(m)}
                         className={cn(
                           "rounded-lg py-2 font-hud text-xs font-bold uppercase transition-all",
-                          mode === m ? "bg-neon text-primary-foreground shadow-neon" : "text-muted-foreground hover:text-foreground",
+                          mode === m
+                            ? "bg-neon text-primary-foreground shadow-neon"
+                            : "text-muted-foreground hover:text-foreground",
                         )}
                       >
                         {m === "signin" ? "Entrar" : "Cadastrar"}
@@ -226,7 +232,11 @@ function AuthPage() {
                     ) : (
                       <LogIn />
                     )}
-                    {mode === "signin" ? "Entrar" : mode === "signup" ? "Criar conta" : "Enviar link"}
+                    {mode === "signin"
+                      ? "Entrar"
+                      : mode === "signup"
+                        ? "Criar conta"
+                        : "Enviar link"}
                   </Button>
                   {mode === "forgot" && (
                     <Button type="button" variant="ghost" onClick={() => setMode("signin")}>
@@ -238,10 +248,16 @@ function AuthPage() {
                 {mode !== "forgot" && (
                   <>
                     <div className="my-5 flex items-center gap-3 text-xs uppercase text-muted-foreground">
-                      <span className="h-px flex-1 bg-glass-border" /> ou <span className="h-px flex-1 bg-glass-border" />
+                      <span className="h-px flex-1 bg-glass-border" /> ou{" "}
+                      <span className="h-px flex-1 bg-glass-border" />
                     </div>
                     <div className="flex flex-col gap-2">
-                      <Button type="button" variant="neon" className="w-full" onClick={() => void handleSocial("google")}>
+                      <Button
+                        type="button"
+                        variant="neon"
+                        className="w-full"
+                        onClick={() => void handleSocial("google")}
+                      >
                         <GoogleMark /> Continuar com Google
                       </Button>
                       <button

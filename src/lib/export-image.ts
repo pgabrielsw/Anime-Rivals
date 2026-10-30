@@ -6,7 +6,9 @@ export async function captureNode(node: HTMLElement): Promise<Blob> {
   await document.fonts?.ready;
   await Promise.all(
     Array.from(node.querySelectorAll("img")).map((img) =>
-      img.complete && img.naturalWidth > 0 ? Promise.resolve() : img.decode().catch(() => undefined),
+      img.complete && img.naturalWidth > 0
+        ? Promise.resolve()
+        : img.decode().catch(() => undefined),
     ),
   );
   const canvas = await html2canvas(node, {
@@ -16,7 +18,10 @@ export async function captureNode(node: HTMLElement): Promise<Blob> {
     logging: false,
   });
   return new Promise((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Falha ao gerar a imagem"))), "image/png"),
+    canvas.toBlob(
+      (b) => (b ? resolve(b) : reject(new Error("Falha ao gerar a imagem"))),
+      "image/png",
+    ),
   );
 }
 

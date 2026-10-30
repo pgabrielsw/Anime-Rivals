@@ -64,7 +64,10 @@ export function AuthMenu() {
             <UserRound /> Meu Perfil
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => void handleSignOut()} className="text-neon-pink focus:text-neon-pink">
+        <DropdownMenuItem
+          onSelect={() => void handleSignOut()}
+          className="text-neon-pink focus:text-neon-pink"
+        >
           <LogOut /> Sair
         </DropdownMenuItem>
       </DropdownMenuContent>

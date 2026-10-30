@@ -15,7 +15,9 @@ type Tab = (typeof TABS)[number];
 
 export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>): { tab?: Tab } =>
-    TABS.includes(search["tab"] as Tab) && search["tab"] !== "ranking" ? { tab: search["tab"] as Tab } : {},
+    TABS.includes(search["tab"] as Tab) && search["tab"] !== "ranking"
+      ? { tab: search["tab"] as Tab }
+      : {},
   head: () => ({
     meta: [
       { title: "Anime Rivals — Ranking às Cegas e Opiniões Polêmicas" },
@@ -44,7 +46,11 @@ function Index() {
   const { tab = "ranking" } = Route.useSearch();
   const navigate = useNavigate({ from: "/" });
   const setTab = (value: string) =>
-    void navigate({ search: value === "ranking" ? {} : { tab: value as Tab }, replace: true, resetScroll: false });
+    void navigate({
+      search: value === "ranking" ? {} : { tab: value as Tab },
+      replace: true,
+      resetScroll: false,
+    });
 
   return (
     <div className="min-h-screen">
@@ -95,10 +101,16 @@ function Index() {
           >
             <BlindRanking />
           </TabsContent>
-          <TabsContent value="opinioes" className="animate-in fade-in-0 slide-in-from-bottom-2 duration-300">
+          <TabsContent
+            value="opinioes"
+            className="animate-in fade-in-0 slide-in-from-bottom-2 duration-300"
+          >
             <HotTakes />
           </TabsContent>
-          <TabsContent value="perfil" className="animate-in fade-in-0 slide-in-from-bottom-2 duration-300">
+          <TabsContent
+            value="perfil"
+            className="animate-in fade-in-0 slide-in-from-bottom-2 duration-300"
+          >
             <ProfilePanel />
           </TabsContent>
         </Tabs>

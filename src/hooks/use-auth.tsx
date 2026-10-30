@@ -55,7 +55,13 @@ export function useProfile() {
     user?.email?.split("@")[0] ||
     "Otaku";
   const avatarUrl = query.data?.avatarUrl || meta["avatar_url"] || meta["picture"] || null;
-  return { user, profile: query.data ?? null, name, avatarUrl, loading: query.isPending && Boolean(user) };
+  return {
+    user,
+    profile: query.data ?? null,
+    name,
+    avatarUrl,
+    loading: query.isPending && Boolean(user),
+  };
 }
 
 export async function signOut(queryClient: ReturnType<typeof useQueryClient>) {

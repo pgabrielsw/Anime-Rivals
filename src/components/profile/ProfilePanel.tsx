@@ -20,7 +20,11 @@ import { TAG_STYLES } from "@/lib/hot-takes";
 import { RANKING_FILTERS } from "@/lib/jikan";
 import { cn } from "@/lib/utils";
 
-const dateFmt = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short", year: "numeric" });
+const dateFmt = new Intl.DateTimeFormat("pt-BR", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+});
 const dateTimeFmt = new Intl.DateTimeFormat("pt-BR", {
   day: "2-digit",
   month: "short",
@@ -45,8 +49,8 @@ function SignedOutProfile() {
           Seu <span className="text-neon">perfil</span> te espera
         </h2>
         <p className="text-sm text-muted-foreground">
-          Crie uma conta para guardar suas opiniões polêmicas e o histórico de todos os seus rankings às cegas — em
-          qualquer aparelho.
+          Crie uma conta para guardar suas opiniões polêmicas e o histórico de todos os seus
+          rankings às cegas — em qualquer aparelho.
         </p>
         <Button asChild variant="hot" size="lg">
           <Link to="/auth">
@@ -72,7 +76,9 @@ function SignedInProfile() {
     [takes.takes],
   );
   const average = takeList.length
-    ? (takeList.reduce((sum, t) => sum + t.rating, 0) / takeList.length).toFixed(1).replace(".", ",")
+    ? (takeList.reduce((sum, t) => sum + t.rating, 0) / takeList.length)
+        .toFixed(1)
+        .replace(".", ",")
     : "—";
 
   return (
@@ -99,8 +105,12 @@ function SignedInProfile() {
 
       <div className="grid gap-8 lg:grid-cols-2">
         <section aria-labelledby="profile-takes">
-          <h2 id="profile-takes" className="mb-4 flex items-center gap-2 font-display text-xl uppercase">
-            <Flame className="h-5 w-5 text-neon-pink" /> Minhas <span className="text-neon">Opiniões</span>
+          <h2
+            id="profile-takes"
+            className="mb-4 flex items-center gap-2 font-display text-xl uppercase"
+          >
+            <Flame className="h-5 w-5 text-neon-pink" /> Minhas{" "}
+            <span className="text-neon">Opiniões</span>
           </h2>
           {takes.error ? (
             <ApiError
@@ -125,15 +135,27 @@ function SignedInProfile() {
           ) : (
             <ul className="space-y-2.5">
               {takeList.map((take) => (
-                <li key={take.animeId} className="glass animate-rise-in flex gap-3 rounded-xl p-2.5">
-                  <CoverImage src={take.anime.image} alt="" className="h-20 w-14 shrink-0 rounded-md" />
+                <li
+                  key={take.animeId}
+                  className="glass animate-rise-in flex gap-3 rounded-xl p-2.5"
+                >
+                  <CoverImage
+                    src={take.anime.image}
+                    alt=""
+                    className="h-20 w-14 shrink-0 rounded-md"
+                  />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-bold">{take.anime.title}</p>
-                    <Badge variant="outline" className={cn("mt-1 text-[10px]", TAG_STYLES[take.tag])}>
+                    <Badge
+                      variant="outline"
+                      className={cn("mt-1 text-[10px]", TAG_STYLES[take.tag])}
+                    >
                       {take.tag}
                     </Badge>
                     {take.comment && (
-                      <p className="mt-1.5 line-clamp-2 text-xs italic text-muted-foreground">"{take.comment}"</p>
+                      <p className="mt-1.5 line-clamp-2 text-xs italic text-muted-foreground">
+                        "{take.comment}"
+                      </p>
                     )}
                   </div>
                   <RatingSeal rating={take.rating} size="sm" />
@@ -144,8 +166,12 @@ function SignedInProfile() {
         </section>
 
         <section aria-labelledby="profile-rankings">
-          <h2 id="profile-rankings" className="mb-4 flex items-center gap-2 font-display text-xl uppercase">
-            <Trophy className="h-5 w-5 text-gold" /> Histórico de <span className="text-neon">Rankings</span>
+          <h2
+            id="profile-rankings"
+            className="mb-4 flex items-center gap-2 font-display text-xl uppercase"
+          >
+            <Trophy className="h-5 w-5 text-gold" /> Histórico de{" "}
+            <span className="text-neon">Rankings</span>
           </h2>
           {rankings.isError ? (
             <ApiError
@@ -232,7 +258,14 @@ function UsernameEditor({ userId, current }: { userId: string; current: string }
         aria-label="Nome de usuário"
         className="glass h-9 max-w-xs"
       />
-      <Button type="submit" size="icon" variant="neon" className="h-9 w-9" disabled={busy} aria-label="Salvar nome">
+      <Button
+        type="submit"
+        size="icon"
+        variant="neon"
+        className="h-9 w-9"
+        disabled={busy}
+        aria-label="Salvar nome"
+      >
         <Check />
       </Button>
       <Button
@@ -257,7 +290,9 @@ function RankingHistoryItem({ ranking, userId }: { ranking: SavedRanking; userId
   const handleDelete = async () => {
     const key = cloudKeys.rankings(userId);
     const before = queryClient.getQueryData<SavedRanking[]>(key);
-    queryClient.setQueryData<SavedRanking[]>(key, (list) => list?.filter((r) => r.id !== ranking.id));
+    queryClient.setQueryData<SavedRanking[]>(key, (list) =>
+      list?.filter((r) => r.id !== ranking.id),
+    );
     try {
       await deleteRanking(ranking.id);
       toast("Ranking removido do histórico");
@@ -273,7 +308,11 @@ function RankingHistoryItem({ ranking, userId }: { ranking: SavedRanking; userId
         <div className="flex items-center gap-3 p-2.5">
           <CollapsibleTrigger className="flex min-w-0 flex-1 items-center gap-3 text-left">
             <div className="relative shrink-0">
-              <CoverImage src={champion.image} alt="" className="h-20 w-14 rounded-md ring-2 ring-gold" />
+              <CoverImage
+                src={champion.image}
+                alt=""
+                className="h-20 w-14 rounded-md ring-2 ring-gold"
+              />
               <Crown className="absolute -right-1.5 -top-2 h-4 w-4 text-gold drop-shadow-[0_0_6px_var(--gold)]" />
             </div>
             <div className="min-w-0 flex-1">
@@ -285,7 +324,10 @@ function RankingHistoryItem({ ranking, userId }: { ranking: SavedRanking; userId
               </p>
             </div>
             <ChevronDown
-              className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")}
+              className={cn(
+                "h-4 w-4 shrink-0 text-muted-foreground transition-transform",
+                open && "rotate-180",
+              )}
               aria-label={open ? "Esconder Top 10" : "Ver Top 10"}
             />
           </CollapsibleTrigger>
@@ -302,7 +344,10 @@ function RankingHistoryItem({ ranking, userId }: { ranking: SavedRanking; userId
         <CollapsibleContent>
           <ol className="grid gap-1.5 border-t border-glass-border p-2.5 sm:grid-cols-2">
             {ranking.slots.map((anime, i) => (
-              <li key={`${anime.id}-${i}`} className="flex items-center gap-2 rounded-lg bg-background/40 p-1.5">
+              <li
+                key={`${anime.id}-${i}`}
+                className="flex items-center gap-2 rounded-lg bg-background/40 p-1.5"
+              >
                 <span
                   className={cn(
                     "w-7 text-center font-hud text-sm font-black",

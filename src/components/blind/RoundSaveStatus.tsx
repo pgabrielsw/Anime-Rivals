@@ -39,7 +39,12 @@ export function RoundSaveStatus({
           <span className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-tag-acclaim" /> Salvo no seu histórico
           </span>
-          <Link to="/" search={{ tab: "perfil" }} onClick={onOpenProfile} className="text-xs text-highlight hover:underline">
+          <Link
+            to="/"
+            search={{ tab: "perfil" }}
+            onClick={onOpenProfile}
+            className="text-xs text-highlight hover:underline"
+          >
             Ver no perfil
           </Link>
         </>

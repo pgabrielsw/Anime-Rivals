@@ -14,7 +14,10 @@ export const Route = createFileRoute("/reset-password")({
       { title: "Nova senha — Anime Rivals" },
       { name: "description", content: "Crie uma nova senha para sua conta do Anime Rivals." },
       { property: "og:title", content: "Nova senha — Anime Rivals" },
-      { property: "og:description", content: "Crie uma nova senha para sua conta do Anime Rivals." },
+      {
+        property: "og:description",
+        content: "Crie uma nova senha para sua conta do Anime Rivals.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

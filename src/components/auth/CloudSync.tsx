@@ -42,7 +42,9 @@ export function CloudSync() {
           }
         } catch (err) {
           console.error(err);
-          toast.error("Não deu para levar suas opiniões para a conta agora. Elas continuam neste navegador.");
+          toast.error(
+            "Não deu para levar suas opiniões para a conta agora. Elas continuam neste navegador.",
+          );
         }
       }
 

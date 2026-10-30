@@ -98,18 +98,26 @@ export function buildRankingData(slots: Slots, filter: RankingFilterId | null): 
 
 function isAnime(value: unknown): value is Anime {
   const a = value as Anime | null;
-  return Boolean(a && typeof a.id === "string" && typeof a.title === "string" && typeof a.image === "string");
+  return Boolean(
+    a && typeof a.id === "string" && typeof a.title === "string" && typeof a.image === "string",
+  );
 }
 
 /** Read a stored ranking back, ordered 1º→10º. Returns null for malformed data. */
-export function parseRankingData(value: unknown): { filter: RankingFilterId | null; slots: Anime[] } | null {
+export function parseRankingData(
+  value: unknown,
+): { filter: RankingFilterId | null; slots: Anime[] } | null {
   const data = value as Partial<RankingData> | null;
   if (!data || !Array.isArray(data.slots) || data.slots.length !== SLOT_COUNT) return null;
   const ordered = [...data.slots].sort((a, b) => (a?.position ?? 0) - (b?.position ?? 0));
   const slots: Anime[] = [];
   for (const [i, slot] of ordered.entries()) {
     if (!slot || slot.position !== i + 1 || !isAnime(slot.anime)) return null;
-    slots.push({ ...slot.anime, genre: slot.anime.genre || "Anime", year: slot.anime.year ?? null });
+    slots.push({
+      ...slot.anime,
+      genre: slot.anime.genre || "Anime",
+      year: slot.anime.year ?? null,
+    });
   }
   const filter = data.filter && data.filter in RANKING_FILTERS ? data.filter : null;
   return { filter, slots };

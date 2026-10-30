@@ -44,10 +44,14 @@ export function HotTakes() {
     const isUpdate = Boolean(takes[take.animeId]);
     playPop(take.rating);
     toast.success(isUpdate ? "Opinião atualizada" : "Opinião salva 🔥", {
-      description: store.mode === "cloud" ? `${take.anime.title} · salva na sua conta` : take.anime.title,
+      description:
+        store.mode === "cloud" ? `${take.anime.title} · salva na sua conta` : take.anime.title,
     });
     void store.save(take).then((ok) => {
-      if (!ok) toast.error("Não deu para salvar na sua conta. Tente de novo.", { description: take.anime.title });
+      if (!ok)
+        toast.error("Não deu para salvar na sua conta. Tente de novo.", {
+          description: take.anime.title,
+        });
     });
   };
 

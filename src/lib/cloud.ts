@@ -34,7 +34,9 @@ export async function fetchProfile(userId: string): Promise<Profile | null> {
     .eq("user_id", userId)
     .maybeSingle();
   if (error) fail(error, "Não deu para carregar seu perfil");
-  return data ? { username: data.username, avatarUrl: data.avatar_url, createdAt: data.created_at } : null;
+  return data
+    ? { username: data.username, avatarUrl: data.avatar_url, createdAt: data.created_at }
+    : null;
 }
 
 export async function updateUsername(userId: string, username: string) {
@@ -45,17 +47,25 @@ export async function updateUsername(userId: string, username: string) {
 export async function fetchHotTakes(): Promise<HotTakeMap> {
   const { data, error } = await supabase
     .from("hot_takes")
-    .select("anime_id, anime_title, anime_image, anime_genre, anime_year, rating, tag, comment, updated_at")
+    .select(
+      "anime_id, anime_title, anime_image, anime_genre, anime_year, rating, tag, comment, updated_at",
+    )
     .order("updated_at", { ascending: false });
   if (error) fail(error, "Não deu para carregar suas opiniões");
   return rowsToTakeMap(data ?? []);
 }
 
-export async function upsertHotTakes(takes: Omit<HotTake, "updatedAt">[], { keepExisting = false } = {}) {
+export async function upsertHotTakes(
+  takes: Omit<HotTake, "updatedAt">[],
+  { keepExisting = false } = {},
+) {
   if (takes.length === 0) return;
   const { error } = await supabase
     .from("hot_takes")
-    .upsert(takes.map(takeToRow), { onConflict: "user_id,anime_id", ignoreDuplicates: keepExisting });
+    .upsert(takes.map(takeToRow), {
+      onConflict: "user_id,anime_id",
+      ignoreDuplicates: keepExisting,
+    });
   if (error) fail(error, "Não deu para salvar a opinião");
 }
 
