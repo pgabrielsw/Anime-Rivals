@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { ANIMES, type Anime } from "@/data/animes";
+import { LEGACY_ANIMES as ANIMES, type Anime } from "@/data/animes";
 import {
   SLOT_COUNT,
+  canStartRound,
   createEmptySlots,
   createRoundQueue,
   isRoundComplete,
@@ -27,11 +28,10 @@ describe("Blind ranking", () => {
     expect(slots.every((s) => s === null)).toBe(true);
   });
 
-  it("mock list has at least 15 anime with title, cover and genre", () => {
-    expect(ANIMES.length).toBeGreaterThanOrEqual(15);
-    for (const a of ANIMES) {
-      expect(a.title && a.image && a.genre).toBeTruthy();
-    }
+  it("a round can start only with at least 10 different anime", () => {
+    expect(canStartRound(ANIMES.slice(0, 10))).toBe(true);
+    expect(canStartRound(ANIMES.slice(0, 9))).toBe(false);
+    expect(canStartRound([...ANIMES.slice(0, 9), ANIMES[0]!])).toBe(false);
   });
 
   it("deals 10 different anime per round", () => {
@@ -82,14 +82,28 @@ describe("Hot takes", () => {
     const takes = loadHotTakes({ getItem: () => raw });
     expect(Object.keys(takes)).toEqual(["jjk"]);
   });
+
+  it("keeps the anime saved with a MyAnimeList take", () => {
+    const anime = { id: "mal-52991", title: "Frieren", image: "https://cdn.myanimelist.net/x.jpg", genre: "Aventura", year: 2023 };
+    const raw = JSON.stringify({
+      "mal-52991": { animeId: "mal-52991", anime, rating: 10, tag: "Obra-Prima", comment: "", updatedAt: 5 },
+    });
+    expect(loadHotTakes({ getItem: () => raw })["mal-52991"]?.anime.title).toBe("Frieren");
+  });
+
+  it("restores the cover of takes saved before the search existed", () => {
+    const raw = JSON.stringify({ aot: { animeId: "aot", rating: 9, tag: "Obra-Prima", comment: "", updatedAt: 1 } });
+    expect(loadHotTakes({ getItem: () => raw }).aot?.anime.title).toBe("Attack on Titan");
+  });
 });
 
 describe("Hot takes panel filters", () => {
-  const takes = [
-    { animeId: "aot", rating: 6, tag: "Superestimado", comment: "", updatedAt: 3 },
-    { animeId: "jjk", rating: 9, tag: "Obra-Prima", comment: "", updatedAt: 1 },
-    { animeId: "opm", rating: 2, tag: "Superestimado", comment: "", updatedAt: 2 },
-  ] as const satisfies readonly HotTake[];
+  const anime = ANIMES[0]!;
+  const takes: HotTake[] = [
+    { animeId: "aot", anime, rating: 6, tag: "Superestimado", comment: "", updatedAt: 3 },
+    { animeId: "jjk", anime, rating: 9, tag: "Obra-Prima", comment: "", updatedAt: 1 },
+    { animeId: "opm", anime, rating: 2, tag: "Superestimado", comment: "", updatedAt: 2 },
+  ];
 
   it("'Maior Nota' puts the highest rating first", () => {
     expect(sortAndFilterTakes([...takes], "highest").map((t) => t.rating)).toEqual([9, 6, 2]);
