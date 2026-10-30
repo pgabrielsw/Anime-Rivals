@@ -59,15 +59,15 @@ function Index() {
           <TabsList className="glass mb-8 h-auto w-full rounded-xl p-1.5 sm:w-auto">
             <TabsTrigger
               value="blind"
-              className="flex-1 gap-2 rounded-lg px-5 py-2.5 font-hud text-xs font-bold uppercase sm:flex-none"
+              className="min-w-0 flex-1 gap-1.5 whitespace-normal rounded-lg px-2 py-2.5 font-hud text-[10px] font-bold uppercase leading-tight sm:flex-none sm:gap-2 sm:px-5 sm:text-xs"
             >
-              <EyeOff className="h-4 w-4" /> Ranking às Cegas
+              <EyeOff className="h-4 w-4 shrink-0" /> Ranking às Cegas
             </TabsTrigger>
             <TabsTrigger
               value="hot"
-              className="flex-1 gap-2 rounded-lg px-5 py-2.5 font-hud text-xs font-bold uppercase sm:flex-none"
+              className="min-w-0 flex-1 gap-1.5 whitespace-normal rounded-lg px-2 py-2.5 font-hud text-[10px] font-bold uppercase leading-tight sm:flex-none sm:gap-2 sm:px-5 sm:text-xs"
             >
-              <Flame className="h-4 w-4" /> Opiniões Polêmicas
+              <Flame className="h-4 w-4 shrink-0" /> Opiniões Polêmicas
             </TabsTrigger>
           </TabsList>
 
