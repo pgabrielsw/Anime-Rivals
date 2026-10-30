@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Loader2, Search, X } from "lucide-react";
 
 import { ApiError } from "@/components/ApiStatus";
@@ -24,7 +24,7 @@ export function AnimeSearch({ takes, onOpen, onShare }: Props) {
   const term = debounced.trim();
   const searching = canSearch(term);
 
-  const results = useQuery({
+  const results = useQuery<Anime[]>({
     queryKey: searching ? ["jikan-search", term.toLowerCase()] : ["jikan-popular"],
     queryFn: ({ signal }) => (searching ? jikan.search(term, signal) : jikan.popular(signal)),
     staleTime: 10 * 60_000,
