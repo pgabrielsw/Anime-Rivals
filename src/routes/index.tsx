@@ -1,5 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { EyeOff, Flame } from "lucide-react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { EyeOff, Flame, UserRound } from "lucide-react";
+
+import { AuthMenu } from "@/components/auth/AuthMenu";
+import { ProfilePanel } from "@/components/profile/ProfilePanel";
 
 import { BlindRanking } from "@/components/blind/BlindRanking";
 import { HotTakes } from "@/components/hottakes/HotTakes";
@@ -7,7 +10,12 @@ import { RateLimitNotice } from "@/components/ApiStatus";
 import { SoundToggle } from "@/components/SoundToggle";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
+const TABS = ["ranking", "opinioes", "perfil"] as const;
+type Tab = (typeof TABS)[number];
+
 export const Route = createFileRoute("/")({
+  validateSearch: (search: Record<string, unknown>): { tab?: Tab } =>
+    TABS.includes(search["tab"] as Tab) && search["tab"] !== "ranking" ? { tab: search["tab"] as Tab } : {},
   head: () => ({
     meta: [
       { title: "Anime Rivals — Ranking às Cegas e Opiniões Polêmicas" },
@@ -29,21 +37,32 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+const TRIGGER =
+  "min-w-0 flex-1 gap-1.5 whitespace-normal rounded-lg px-2 py-2.5 font-hud text-[10px] font-bold uppercase leading-tight sm:flex-none sm:gap-2 sm:px-5 sm:text-xs";
+
 function Index() {
+  const { tab = "ranking" } = Route.useSearch();
+  const navigate = useNavigate({ from: "/" });
+  const setTab = (value: string) =>
+    void navigate({ search: value === "ranking" ? {} : { tab: value as Tab }, replace: true, resetScroll: false });
+
   return (
     <div className="min-h-screen">
-      <div className="fixed right-4 top-4 z-40 sm:right-6 sm:top-6">
-        <SoundToggle className="bg-background/70" />
-      </div>
       <header className="relative border-b border-glass-border">
         <div
           className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-neon opacity-70 shadow-neon"
           aria-hidden
         />
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 py-7 pl-4 pr-16 sm:px-6 sm:py-10">
-          <p className="font-hud text-[10px] font-bold uppercase tracking-[0.35em] glow-text-cyan sm:text-xs">
-            アニメ // Sem filtro // v3.0
-          </p>
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 sm:px-6 sm:py-8">
+          <div className="flex items-center justify-between gap-3">
+            <p className="font-hud text-[10px] font-bold uppercase tracking-[0.35em] glow-text-cyan sm:text-xs">
+              アニメ // Sem filtro // v4.0
+            </p>
+            <div className="flex items-center gap-2">
+              <SoundToggle className="bg-background/70" />
+              <AuthMenu />
+            </div>
+          </div>
           <h1 className="font-display text-4xl uppercase leading-[1.05] sm:text-6xl lg:text-7xl">
             <span className="text-neon">Anime</span> Rivals
           </h1>
@@ -55,33 +74,32 @@ function Index() {
       </header>
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
-        <Tabs defaultValue="blind">
+        <Tabs value={tab} onValueChange={setTab}>
           <TabsList className="glass mb-8 h-auto w-full rounded-xl p-1.5 sm:w-auto">
-            <TabsTrigger
-              value="blind"
-              className="min-w-0 flex-1 gap-1.5 whitespace-normal rounded-lg px-2 py-2.5 font-hud text-[10px] font-bold uppercase leading-tight sm:flex-none sm:gap-2 sm:px-5 sm:text-xs"
-            >
+            <TabsTrigger value="ranking" className={TRIGGER}>
               <EyeOff className="h-4 w-4 shrink-0" /> Ranking às Cegas
             </TabsTrigger>
-            <TabsTrigger
-              value="hot"
-              className="min-w-0 flex-1 gap-1.5 whitespace-normal rounded-lg px-2 py-2.5 font-hud text-[10px] font-bold uppercase leading-tight sm:flex-none sm:gap-2 sm:px-5 sm:text-xs"
-            >
+            <TabsTrigger value="opinioes" className={TRIGGER}>
               <Flame className="h-4 w-4 shrink-0" /> Opiniões Polêmicas
+            </TabsTrigger>
+            <TabsTrigger value="perfil" className={TRIGGER}>
+              <UserRound className="h-4 w-4 shrink-0" /> Meu Perfil
             </TabsTrigger>
           </TabsList>
 
+          {/* Kept mounted so a round in progress survives a tab switch. */}
           <TabsContent
-            value="blind"
-            className="animate-in fade-in-0 slide-in-from-bottom-2 duration-300"
+            value="ranking"
+            forceMount
+            className="animate-in fade-in-0 slide-in-from-bottom-2 duration-300 data-[state=inactive]:hidden"
           >
             <BlindRanking />
           </TabsContent>
-          <TabsContent
-            value="hot"
-            className="animate-in fade-in-0 slide-in-from-bottom-2 duration-300"
-          >
+          <TabsContent value="opinioes" className="animate-in fade-in-0 slide-in-from-bottom-2 duration-300">
             <HotTakes />
+          </TabsContent>
+          <TabsContent value="perfil" className="animate-in fade-in-0 slide-in-from-bottom-2 duration-300">
+            <ProfilePanel />
           </TabsContent>
         </Tabs>
       </main>
@@ -89,8 +107,8 @@ function Index() {
       <footer className="border-t border-glass-border">
         <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>
-            <span className="font-display uppercase text-foreground">Anime Rivals</span> · suas
-            opiniões ficam salvas só neste navegador.
+            <span className="font-display uppercase text-foreground">Anime Rivals</span> · entre na
+            sua conta para guardar opiniões e rankings na nuvem.
           </p>
           <p>
             Dados do{" "}
