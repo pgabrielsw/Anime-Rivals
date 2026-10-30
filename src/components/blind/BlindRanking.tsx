@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import { Crown, Lock, RotateCcw, Shuffle, Trophy } from "lucide-react";
+import { Copy, Crown, ImageDown, Loader2, Lock, RefreshCw, RotateCcw, Shuffle, Trophy } from "lucide-react";
+import { toast } from "sonner";
+
+import { CaptureStage, useCapturedImage } from "@/components/share/CaptureStage";
+import { RankingShareCard } from "@/components/share/ShareCards";
+import { SignatureInput } from "@/components/share/SignatureInput";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -7,7 +12,6 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -21,6 +25,10 @@ import {
   placeAnime,
   type Slots,
 } from "@/lib/blind-ranking";
+import { useSignature } from "@/hooks/use-signature";
+import { copyText, deliverFile, fireConfetti } from "@/lib/export-image";
+import { playClick, playLevelUp, playPop } from "@/lib/sfx";
+import { formatRankingText } from "@/lib/share";
 import { cn } from "@/lib/utils";
 
 function rankGlow(position: number, filled: boolean) {
@@ -36,6 +44,7 @@ export function BlindRanking() {
   const [slots, setSlots] = useState<Slots>(createEmptySlots);
   const [lastPlaced, setLastPlaced] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
+  const [signature, setSignature] = useSignature();
 
   const startRound = useCallback(() => {
     setQueue(createRoundQueue(ANIMES));
@@ -52,14 +61,40 @@ export function BlindRanking() {
   const placed = filledCount(slots);
   const current = queue && placed < SLOT_COUNT ? queue[placed] : null;
   const complete = isRoundComplete(slots);
+  const rankingKey = `${slots.map((a) => a?.id ?? "-").join(",")}|${signature}`;
+  const image = useCapturedImage(showResult && complete, rankingKey);
 
   const handlePlace = (index: number) => {
     if (!current || slots[index]) return;
     const next = placeAnime(slots, index, current);
     setSlots(next);
     setLastPlaced(index);
-    if (isRoundComplete(next)) setTimeout(() => setShowResult(true), 450);
+    if (isRoundComplete(next)) {
+      playLevelUp();
+      setTimeout(() => {
+        setShowResult(true);
+        void fireConfetti();
+      }, 450);
+    } else {
+      playPop(placed);
+    }
   };
+
+  const handleExport = () => {
+    if (!image.blob) return;
+    playClick();
+    void deliverFile(image.blob, "meu-top-10-anime.png");
+    toast.success("Imagem do ranking baixada 🏆");
+  };
+
+  const handleCopy = async () => {
+    const ok = await copyText(formatRankingText(slots, signature));
+    playClick();
+    if (ok) toast.success("Ranking copiado — é só colar!");
+    else toast.error("Não deu para copiar o texto");
+  };
+
+  const champion = slots[0];
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,380px)_1fr] lg:gap-10">
@@ -76,9 +111,13 @@ export function BlindRanking() {
           </div>
 
           {current ? (
-            <div key={current.id} className="animate-card-drop">
+            <div key={current.id} className="animate-reveal">
               <div className="glow-frame mx-auto w-full max-w-[260px] rounded-2xl">
                 <div className="relative aspect-[3/4] overflow-hidden rounded-[calc(1rem-2px)] bg-popover">
+                  <span
+                    className="shine-band animate-shine pointer-events-none absolute inset-y-0 left-0 z-10 w-1/3"
+                    aria-hidden
+                  />
                   <img
                     src={current.image}
                     alt={`Capa de ${current.title}`}
@@ -104,7 +143,13 @@ export function BlindRanking() {
               <Trophy className="h-14 w-14 animate-float-soft text-gold drop-shadow-[0_0_14px_var(--gold)]" />
               <p className="font-display text-2xl text-gold">Ranking fechado!</p>
               <div className="flex flex-wrap justify-center gap-3">
-                <Button variant="neon" onClick={() => setShowResult(true)}>
+                <Button
+                  variant="neon"
+                  onClick={() => {
+                    setShowResult(true);
+                    void fireConfetti();
+                  }}
+                >
                   Ver resultado
                 </Button>
                 <Button variant="hot" onClick={startRound}>
@@ -222,41 +267,88 @@ export function BlindRanking() {
       </section>
 
       <Dialog open={showResult} onOpenChange={setShowResult}>
-        <DialogContent className="glass-strong max-h-[90vh] overflow-y-auto shadow-neon sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="font-display text-2xl uppercase">
-              Ranking <span className="text-neon">final</span>
+        <DialogContent className="glass-strong max-h-[92vh] overflow-y-auto shadow-neon-strong sm:max-w-lg">
+          <DialogHeader className="items-center text-center sm:text-center">
+            <p className="font-hud text-[10px] font-bold uppercase tracking-[0.4em] glow-text-cyan">
+              Stage clear // 10/10
+            </p>
+            <DialogTitle className="font-display text-3xl uppercase">
+              <span className="text-gold">Vitória!</span>
             </DialogTitle>
             <DialogDescription>Às cegas, sem arrependimentos. Esse é o seu Top 10.</DialogDescription>
           </DialogHeader>
-          <ol className="space-y-2">
+
+          {champion && (
+            <div className="animate-champion mt-5 flex flex-col items-center gap-3 text-center">
+              <div className="relative">
+                <Crown className="absolute -top-7 left-1/2 h-9 w-9 -translate-x-1/2 animate-float-soft text-gold drop-shadow-[0_0_12px_var(--gold)]" />
+                <div className="rounded-2xl bg-gold p-[3px] shadow-gold">
+                  <img
+                    src={champion.image}
+                    alt={`Capa de ${champion.title}`}
+                    className="h-44 w-32 rounded-[calc(1rem-3px)] object-cover sm:h-52 sm:w-36"
+                  />
+                </div>
+              </div>
+              <div>
+                <p className="font-hud text-[10px] uppercase tracking-[0.35em] text-gold">Campeão · Lugar de Honra</p>
+                <p className="font-display text-2xl leading-tight">{champion.title}</p>
+                <p className="text-xs text-muted-foreground">
+                  {champion.genre} · {champion.year}
+                </p>
+              </div>
+            </div>
+          )}
+
+          <ol className="grid gap-1.5 sm:grid-cols-2">
             {slots.map((anime, index) =>
-              anime ? (
+              anime && index > 0 ? (
                 <li
                   key={anime.id}
-                  className={cn(
-                    "glass flex items-center gap-3 rounded-lg p-2",
-                    index === 0 && "arcade-slot-gold",
-                  )}
+                  style={{ animationDelay: `${300 + index * 60}ms` }}
+                  className="glass animate-rise-in flex items-center gap-2.5 rounded-lg p-1.5"
                 >
-                  <span className={cn("w-9 text-center font-hud text-lg font-black", rankGlow(index + 1, true))}>
+                  <span className={cn("w-8 text-center font-hud text-base font-black", rankGlow(index + 1, true))}>
                     {(index + 1).toString().padStart(2, "0")}
                   </span>
-                  <img src={anime.image} alt="" className="h-12 w-9 rounded object-cover" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-bold">{anime.title}</span>
-                    <span className="block text-xs text-muted-foreground">{anime.genre}</span>
-                  </span>
-                  {index === 0 && <Crown className="h-5 w-5 text-gold" aria-hidden />}
+                  <img src={anime.image} alt="" className="h-10 w-7 rounded object-cover" />
+                  <span className="min-w-0 flex-1 truncate text-sm font-bold">{anime.title}</span>
                 </li>
               ) : null,
             )}
           </ol>
-          <DialogFooter>
-            <Button variant="hot" className="w-full" onClick={startRound}>
-              <RotateCcw /> Reiniciar Jogo
+
+          <SignatureInput value={signature} onChange={setSignature} />
+
+          <div className="grid gap-2 sm:grid-cols-2">
+            {image.error ? (
+              <Button variant="neon" onClick={image.retry} className="h-auto min-h-9 whitespace-normal py-2">
+                <RefreshCw /> Tentar de novo
+              </Button>
+            ) : (
+              <Button
+                variant="neon"
+                onClick={handleExport}
+                disabled={!image.blob || image.busy}
+                className="h-auto min-h-9 whitespace-normal py-2"
+              >
+                {image.busy || !image.blob ? <Loader2 className="animate-spin" /> : <ImageDown />}
+                Exportar Ranking em Imagem
+              </Button>
+            )}
+            <Button variant="neon" onClick={handleCopy} className="h-auto min-h-9 whitespace-normal py-2">
+              <Copy /> Copiar Texto do Ranking
             </Button>
-          </DialogFooter>
+          </div>
+          <Button variant="hot" className="w-full" onClick={startRound}>
+            <RotateCcw /> Reiniciar Jogo
+          </Button>
+
+          {showResult && complete && (
+            <CaptureStage nodeRef={image.nodeRef}>
+              <RankingShareCard slots={slots} signature={signature} />
+            </CaptureStage>
+          )}
         </DialogContent>
       </Dialog>
     </div>

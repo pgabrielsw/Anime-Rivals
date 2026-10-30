@@ -1,25 +1,44 @@
 import { useEffect, useMemo, useState } from "react";
-import { Flame, Trash2 } from "lucide-react";
+import { Flame, ImageDown, Pencil, SlidersHorizontal, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ANIMES } from "@/data/animes";
 import {
+  OPINION_TAGS,
   TAG_STYLES,
+  TAKE_SORTS,
   loadHotTakes,
   saveHotTakes,
+  sortAndFilterTakes,
   type HotTake,
   type HotTakeMap,
+  type TagFilter,
+  type TakeSort,
 } from "@/lib/hot-takes";
+import { playClick, playPop } from "@/lib/sfx";
 import { cn } from "@/lib/utils";
 import { HotTakeCard, RatingSeal } from "./HotTakeCard";
+import { HotTakeEditDialog } from "./HotTakeEditDialog";
+import { HotTakeShareDialog } from "./HotTakeShareDialog";
 
 const animeById = Object.fromEntries(ANIMES.map((a) => [a.id, a]));
 
 export function HotTakes() {
   const [takes, setTakes] = useState<HotTakeMap>({});
   const [loaded, setLoaded] = useState(false);
+  const [sort, setSort] = useState<TakeSort>("recent");
+  const [tagFilter, setTagFilter] = useState<TagFilter>("all");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [sharingId, setSharingId] = useState<string | null>(null);
 
   useEffect(() => {
     setTakes(loadHotTakes(window.localStorage));
@@ -33,33 +52,56 @@ export function HotTakes() {
   const handleSave = (take: Omit<HotTake, "updatedAt">) => {
     const isUpdate = Boolean(takes[take.animeId]);
     setTakes((prev) => ({ ...prev, [take.animeId]: { ...take, updatedAt: Date.now() } }));
+    playPop(take.rating);
     toast.success(isUpdate ? "Hot take atualizado" : "Hot take salvo 🔥", {
       description: animeById[take.animeId]?.title,
     });
   };
 
   const handleDelete = (animeId: string) => {
+    const removed = takes[animeId];
+    if (!removed) return;
     setTakes((prev) => {
       const next = { ...prev };
       delete next[animeId];
       return next;
     });
+    playClick();
+    toast("Hot take excluído", {
+      description: animeById[animeId]?.title,
+      action: {
+        label: "Desfazer",
+        onClick: () => setTakes((prev) => ({ ...prev, [animeId]: removed })),
+      },
+    });
   };
 
-  const list = useMemo(
-    () => Object.values(takes).sort((a, b) => b.updatedAt - a.updatedAt),
-    [takes],
-  );
+  const all = useMemo(() => Object.values(takes), [takes]);
+  const list = useMemo(() => sortAndFilterTakes(all, sort, tagFilter), [all, sort, tagFilter]);
+  const tagCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const t of all) counts[t.tag] = (counts[t.tag] ?? 0) + 1;
+    return counts;
+  }, [all]);
+
+  const editingTake = editingId ? (takes[editingId] ?? null) : null;
+  const sharingTake = sharingId ? (takes[sharingId] ?? null) : null;
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
+    <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
       <section aria-labelledby="hot-grid" className="order-2 lg:order-1">
         <h2 id="hot-grid" className="mb-5 font-display text-2xl uppercase sm:text-3xl">
           Dê sua <span className="text-neon">opinião</span>
         </h2>
         <div className="grid gap-5 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3">
           {ANIMES.map((anime) => (
-            <HotTakeCard key={anime.id} anime={anime} saved={takes[anime.id]} onSave={handleSave} />
+            <HotTakeCard
+              key={anime.id}
+              anime={anime}
+              saved={takes[anime.id]}
+              onSave={handleSave}
+              onShare={setSharingId}
+            />
           ))}
         </div>
       </section>
@@ -72,25 +114,67 @@ export function HotTakes() {
                 <Flame className="h-5 w-5 text-neon-pink drop-shadow-[0_0_8px_var(--neon-pink)]" />
                 <span className="text-neon">Meus Hot Takes</span>
               </h2>
-              <Badge className="bg-neon font-hud text-primary-foreground shadow-neon">{list.length}</Badge>
+              <Badge className="bg-neon font-hud text-primary-foreground shadow-neon">{all.length}</Badge>
             </div>
 
-            {list.length === 0 ? (
+            {all.length > 0 && (
+              <div className="mb-4 space-y-3">
+                <div className="flex items-center gap-2">
+                  <SlidersHorizontal className="h-4 w-4 shrink-0 text-highlight" aria-hidden />
+                  <Select value={sort} onValueChange={(v) => setSort(v as TakeSort)}>
+                    <SelectTrigger aria-label="Ordenar hot takes" className="glass h-8 text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="glass-strong">
+                      {(Object.keys(TAKE_SORTS) as TakeSort[]).map((key) => (
+                        <SelectItem key={key} value={key} className="text-xs">
+                          {TAKE_SORTS[key]}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtrar por tag">
+                  <FilterChip active={tagFilter === "all"} onClick={() => setTagFilter("all")}>
+                    Todas · {all.length}
+                  </FilterChip>
+                  {OPINION_TAGS.map((tag) => (
+                    <FilterChip
+                      key={tag}
+                      active={tagFilter === tag}
+                      onClick={() => setTagFilter(tagFilter === tag ? "all" : tag)}
+                      className={tagFilter === tag ? TAG_STYLES[tag] : undefined}
+                    >
+                      {tag} · {tagCounts[tag] ?? 0}
+                    </FilterChip>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {all.length === 0 ? (
               <div className="rounded-xl border border-dashed border-glass-border p-6 text-center scanlines">
                 <p className="font-bold">Nenhum take ainda.</p>
                 <p className="mt-1 text-sm text-muted-foreground">
                   Dê uma nota, escolha uma opinião e solte o verbo.
                 </p>
               </div>
+            ) : list.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-glass-border p-5 text-center">
+                <p className="text-sm text-muted-foreground">Nenhum take com essa tag.</p>
+                <Button variant="link" size="sm" onClick={() => setTagFilter("all")} className="text-highlight">
+                  Ver todos
+                </Button>
+              </div>
             ) : (
-              <ul className="max-h-[50vh] space-y-2.5 overflow-y-auto pr-1 lg:max-h-[calc(100vh-11rem)]">
+              <ul className="max-h-[50vh] space-y-2.5 overflow-y-auto pr-1 lg:max-h-[calc(100vh-17rem)]">
                 {list.map((take) => {
                   const anime = animeById[take.animeId];
                   if (!anime) return null;
                   return (
                     <li
                       key={take.animeId}
-                      className="glass flex gap-3 rounded-xl p-2.5 transition-colors hover:border-primary/50"
+                      className="glass animate-rise-in flex gap-3 rounded-xl p-2.5 transition-colors hover:border-primary/50"
                     >
                       <img src={anime.image} alt="" className="h-16 w-11 shrink-0 rounded-md object-cover" />
                       <div className="min-w-0 flex-1">
@@ -101,19 +185,26 @@ export function HotTakes() {
                         {take.comment && (
                           <p className="mt-1.5 text-xs italic text-muted-foreground">"{take.comment}"</p>
                         )}
+                        <div className="mt-1.5 flex gap-0.5">
+                          <IconAction label={`Editar hot take de ${anime.title}`} onClick={() => setEditingId(anime.id)}>
+                            <Pencil />
+                          </IconAction>
+                          <IconAction
+                            label={`Gerar card de hot take de ${anime.title}`}
+                            onClick={() => setSharingId(anime.id)}
+                          >
+                            <ImageDown />
+                          </IconAction>
+                          <IconAction
+                            label={`Apagar hot take de ${anime.title}`}
+                            onClick={() => handleDelete(anime.id)}
+                            danger
+                          >
+                            <Trash2 />
+                          </IconAction>
+                        </div>
                       </div>
-                      <div className="flex shrink-0 flex-col items-center justify-between gap-1">
-                        <RatingSeal rating={take.rating} size="sm" />
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-7 w-7 text-muted-foreground hover:bg-destructive/15 hover:text-destructive"
-                          onClick={() => handleDelete(take.animeId)}
-                          aria-label={`Apagar hot take de ${anime.title}`}
-                        >
-                          <Trash2 />
-                        </Button>
-                      </div>
+                      <RatingSeal rating={take.rating} size="sm" />
                     </li>
                   );
                 })}
@@ -122,6 +213,77 @@ export function HotTakes() {
           </div>
         </div>
       </aside>
+
+      <HotTakeEditDialog
+        anime={editingTake ? (animeById[editingTake.animeId] ?? null) : null}
+        take={editingTake}
+        onOpenChange={(open) => !open && setEditingId(null)}
+        onSave={handleSave}
+        onDelete={handleDelete}
+        onShare={setSharingId}
+      />
+      <HotTakeShareDialog
+        anime={sharingTake ? (animeById[sharingTake.animeId] ?? null) : null}
+        take={sharingTake}
+        onOpenChange={(open) => !open && setSharingId(null)}
+      />
     </div>
+  );
+}
+
+function FilterChip({
+  active,
+  onClick,
+  className,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  className?: string | undefined;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={cn(
+        "rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-all duration-200",
+        active
+          ? "border-highlight bg-highlight/15 text-highlight shadow-cyan"
+          : "border-glass-border text-muted-foreground hover:border-primary/60 hover:text-foreground",
+        className,
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+function IconAction({
+  label,
+  onClick,
+  danger,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  danger?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className={cn(
+        "h-7 w-7 text-muted-foreground",
+        danger ? "hover:bg-destructive/15 hover:text-destructive" : "hover:bg-highlight/10 hover:text-highlight",
+      )}
+    >
+      {children}
+    </Button>
   );
 }

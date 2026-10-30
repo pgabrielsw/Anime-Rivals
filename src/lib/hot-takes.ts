@@ -59,3 +59,26 @@ export function loadHotTakes(storage: Pick<Storage, "getItem">): HotTakeMap {
 export function saveHotTakes(storage: Pick<Storage, "setItem">, takes: HotTakeMap) {
   storage.setItem(STORAGE_KEY, JSON.stringify(takes));
 }
+
+export const TAKE_SORTS = {
+  recent: "Mais recentes",
+  highest: "Maior Nota",
+  lowest: "Menor Nota",
+} as const;
+
+export type TakeSort = keyof typeof TAKE_SORTS;
+export type TagFilter = OpinionTag | "all";
+
+/** Order the saved takes and keep only the chosen tag. Ties fall back to newest first. */
+export function sortAndFilterTakes(
+  takes: HotTake[],
+  sort: TakeSort,
+  tag: TagFilter = "all",
+): HotTake[] {
+  const list = tag === "all" ? [...takes] : takes.filter((t) => t.tag === tag);
+  return list.sort((a, b) => {
+    if (sort === "highest" && a.rating !== b.rating) return b.rating - a.rating;
+    if (sort === "lowest" && a.rating !== b.rating) return a.rating - b.rating;
+    return b.updatedAt - a.updatedAt;
+  });
+}

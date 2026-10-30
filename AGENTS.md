@@ -12,3 +12,6 @@
 ## Project rules
 - Game and opinion rules (slot locking, round size, rating range, tag list, storage parsing) live as pure functions in `src/lib/` and are covered by `src/test/blind-ranking.test.ts`; UI components only call them — keeps rules testable without rendering.
 - All state is client-side (React state + localStorage); read localStorage and shuffle only inside `useEffect` to avoid SSR hydration mismatches.
+- Share images: fixed-size 1080×1350 cards in `src/components/share/` render off-screen via `CaptureStage` and are captured with `html2canvas-pro` (handles oklch); the PNG is pre-generated while the dialog is open so the click downloads synchronously and keeps user activation.
+- Share cards load AniList covers through a distinct URL (`shareCover`, adds `?share=1`) — the page's own covers are cached without CORS headers, and reusing them taints the capture.
+- UI sounds are synthesized with the Web Audio API in `src/lib/sfx.ts` (no audio files); the mute flag is a module store read with `useSyncExternalStore`, loaded from localStorage in an effect.

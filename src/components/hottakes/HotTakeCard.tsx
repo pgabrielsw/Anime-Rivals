@@ -1,32 +1,23 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Check, Flame } from "lucide-react";
+import { Check, Flame, ImageDown } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import type { Anime } from "@/data/animes";
 import {
-  COMMENT_MAX,
-  OPINION_TAGS,
-  RATINGS,
   TAG_STYLES,
   isValidTag,
   type HotTake,
   type OpinionTag,
 } from "@/lib/hot-takes";
 import { cn } from "@/lib/utils";
+import { HotTakeFields } from "./HotTakeFields";
 
 type Props = {
   anime: Anime;
   saved?: HotTake | undefined;
   onSave: (take: Omit<HotTake, "updatedAt">) => void;
+  onShare: (animeId: string) => void;
 };
 
 export function RatingSeal({ rating, size = "md" }: { rating?: number | undefined; size?: "sm" | "md" }) {
@@ -55,7 +46,7 @@ export function RatingSeal({ rating, size = "md" }: { rating?: number | undefine
   );
 }
 
-export function HotTakeCard({ anime, saved, onSave }: Props) {
+export function HotTakeCard({ anime, saved, onSave, onShare }: Props) {
   const [rating, setRating] = useState<string>(saved ? String(saved.rating) : "");
   const [tag, setTag] = useState<string>(saved?.tag ?? "");
   const [comment, setComment] = useState(saved?.comment ?? "");
@@ -107,52 +98,34 @@ export function HotTakeCard({ anime, saved, onSave }: Props) {
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-1 flex-col gap-3 p-4">
-        <div className="grid grid-cols-[92px_1fr] gap-2">
-          <Select value={rating} onValueChange={(v) => v && setRating(v)}>
-            <SelectTrigger aria-label={`Nota para ${anime.title}`} className="glass font-hud">
-              <SelectValue placeholder="Nota" />
-            </SelectTrigger>
-            <SelectContent className="glass-strong">
-              {RATINGS.map((r) => (
-                <SelectItem key={r} value={String(r)} className="font-hud">
-                  {r} / 10
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select value={tag} onValueChange={(v) => v && setTag(v)}>
-            <SelectTrigger aria-label={`Opinião sobre ${anime.title}`} className="glass">
-              <SelectValue placeholder="Sua opinião" />
-            </SelectTrigger>
-            <SelectContent className="glass-strong">
-              {OPINION_TAGS.map((t) => (
-                <SelectItem key={t} value={t}>
-                  {t}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div>
-          <Input
-            value={comment}
-            onChange={(e) => setComment(e.target.value.slice(0, COMMENT_MAX))}
-            placeholder="Seu hot take em uma frase..."
-            aria-label={`Comentário sobre ${anime.title}`}
-            maxLength={COMMENT_MAX}
-            className="glass"
-          />
-          <p className="mt-1 text-right font-hud text-[10px] text-muted-foreground tabular-nums">
-            {comment.length}/{COMMENT_MAX}
-          </p>
-        </div>
+        <HotTakeFields
+          animeTitle={anime.title}
+          rating={rating}
+          tag={tag}
+          comment={comment}
+          onRating={setRating}
+          onTag={setTag}
+          onComment={setComment}
+        />
 
         <div className="mt-auto flex items-center justify-between gap-2">
           {saved ? (
-            <Badge variant="outline" className={cn("truncate", TAG_STYLES[saved.tag])}>
-              {saved.tag}
-            </Badge>
+            <div className="flex min-w-0 items-center gap-1.5">
+              <Badge variant="outline" className={cn("truncate", TAG_STYLES[saved.tag])}>
+                {saved.tag}
+              </Badge>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7 shrink-0 text-muted-foreground hover:text-highlight"
+                onClick={() => onShare(anime.id)}
+                aria-label={`Gerar card de hot take de ${anime.title}`}
+                title="Gerar Card de Hot Take"
+              >
+                <ImageDown />
+              </Button>
+            </div>
           ) : (
             <span className="text-xs text-muted-foreground">Ainda sem opinião</span>
           )}
