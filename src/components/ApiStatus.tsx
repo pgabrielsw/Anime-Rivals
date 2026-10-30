@@ -10,10 +10,14 @@ export function ApiError({
   error,
   onRetry,
   className,
+  title = "Ops, deu ruim no MyAnimeList",
+  message,
 }: {
   error: unknown;
   onRetry: () => void;
   className?: string | undefined;
+  title?: string;
+  message?: string;
 }) {
   return (
     <div
@@ -28,8 +32,8 @@ export function ApiError({
         aria-hidden
       />
       <div>
-        <p className="font-display text-lg uppercase">Ops, deu ruim no MyAnimeList</p>
-        <p className="mt-1 text-sm text-muted-foreground">{friendlyError(error)}</p>
+        <p className="font-display text-lg uppercase">{title}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{message ?? friendlyError(error)}</p>
       </div>
       <Button variant="hot" onClick={onRetry}>
         <RefreshCw /> Tentar Novamente
