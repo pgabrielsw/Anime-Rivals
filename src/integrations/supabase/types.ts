@@ -14,7 +14,96 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      blind_rankings: {
+        Row: {
+          created_at: string
+          id: string
+          ranking_data: Json
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          ranking_data: Json
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ranking_data?: Json
+          user_id?: string
+        }
+        Relationships: []
+      }
+      hot_takes: {
+        Row: {
+          anime_genre: string | null
+          anime_id: string
+          anime_image: string
+          anime_title: string
+          anime_year: number | null
+          comment: string
+          created_at: string
+          id: string
+          rating: number
+          tag: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          anime_genre?: string | null
+          anime_id: string
+          anime_image?: string
+          anime_title: string
+          anime_year?: number | null
+          comment?: string
+          created_at?: string
+          id?: string
+          rating: number
+          tag: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          anime_genre?: string | null
+          anime_id?: string
+          anime_image?: string
+          anime_title?: string
+          anime_year?: number | null
+          comment?: string
+          created_at?: string
+          id?: string
+          rating?: number
+          tag?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          id: string
+          user_id: string
+          username: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          id?: string
+          user_id: string
+          username?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          id?: string
+          user_id?: string
+          username?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
