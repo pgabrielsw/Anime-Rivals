@@ -1,7 +1,6 @@
 import type { Anime } from "@/data/animes";
 import type { Slots } from "@/lib/blind-ranking";
 import type { HotTake, OpinionTag } from "@/lib/hot-takes";
-import { APP_NAME } from "@/lib/share";
 import { cn } from "@/lib/utils";
 
 /*
@@ -187,5 +186,3 @@ export function HotTakeShareCard({
     </CardFrame>
   );
 }
-
-export { APP_NAME };
