@@ -19,6 +19,14 @@ const TAG_SOLID: Record<OpinionTag, string> = {
   Decepcionante: "border-tag-disappointing text-tag-disappointing",
 };
 
+/**
+ * Higher-res cover with a distinct URL: the page already cached the small covers
+ * without CORS headers, and reusing that cache entry would block the capture.
+ */
+function shareCover(url: string) {
+  return `${url.replace("/cover/medium/", "/cover/large/")}?share=1`;
+}
+
 function today() {
   return new Date().toLocaleDateString("pt-BR");
 }
@@ -70,7 +78,7 @@ export function RankingShareCard({ slots, signature }: { slots: Slots; signature
         {champion && (
           <div className="mt-8 flex items-center gap-8 rounded-3xl border-4 border-gold bg-card p-6">
             <img
-              src={champion.image}
+              src={shareCover(champion.image)}
               crossOrigin="anonymous"
               alt=""
               style={{ width: 168, height: 236 }}
@@ -105,7 +113,7 @@ export function RankingShareCard({ slots, signature }: { slots: Slots; signature
                   {(i + 2).toString().padStart(2, "0")}
                 </span>
                 <img
-                  src={anime.image}
+                  src={shareCover(anime.image)}
                   crossOrigin="anonymous"
                   alt=""
                   style={{ width: 56, height: 80 }}
@@ -140,7 +148,7 @@ export function HotTakeShareCard({
     <CardFrame>
       <div className="relative shrink-0" style={{ height: 700 }}>
         <img
-          src={anime.image}
+          src={shareCover(anime.image)}
           crossOrigin="anonymous"
           alt=""
           className="h-full w-full object-cover object-top"
