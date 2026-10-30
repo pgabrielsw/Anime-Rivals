@@ -464,7 +464,11 @@ export function BlindRanking() {
             )}
           </ol>
 
-          <RoundSaveStatus state={saveState} onRetry={() => void recordRound(slots)} />
+          <RoundSaveStatus
+            state={saveState}
+            onRetry={() => void recordRound(slots)}
+            onOpenProfile={() => setShowResult(false)}
+          />
 
           <SignatureInput value={signature} onChange={setSignature} />
 

@@ -7,7 +7,15 @@ import { Button } from "@/components/ui/button";
 export type SaveState = "idle" | "saving" | "saved" | "error" | "guest";
 
 /** Shows whether the finished round reached the player's history. */
-export function RoundSaveStatus({ state, onRetry }: { state: SaveState; onRetry: () => void }) {
+export function RoundSaveStatus({
+  state,
+  onRetry,
+  onOpenProfile,
+}: {
+  state: SaveState;
+  onRetry: () => void;
+  onOpenProfile: () => void;
+}) {
   if (state === "idle") return null;
   if (state === "guest") {
     return (
@@ -31,7 +39,7 @@ export function RoundSaveStatus({ state, onRetry }: { state: SaveState; onRetry:
           <span className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-tag-acclaim" /> Salvo no seu histórico
           </span>
-          <Link to="/" search={{ tab: "perfil" }} className="text-xs text-highlight hover:underline">
+          <Link to="/" search={{ tab: "perfil" }} onClick={onOpenProfile} className="text-xs text-highlight hover:underline">
             Ver no perfil
           </Link>
         </>
