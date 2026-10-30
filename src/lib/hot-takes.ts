@@ -1,3 +1,5 @@
+import { LEGACY_ANIMES, type Anime } from "@/data/animes";
+
 export const OPINION_TAGS = [
   "Aclamação Imparável",
   "Superestimado",
@@ -21,6 +23,8 @@ export const COMMENT_MAX = 140;
 
 export type HotTake = {
   animeId: string;
+  /** Snapshot of the anime (title, cover…) so the panel works without calling the API again. */
+  anime: Anime;
   rating: number;
   tag: OpinionTag;
   comment: string;
@@ -31,6 +35,8 @@ export type HotTakeMap = Record<string, HotTake>;
 
 export const STORAGE_KEY = "anime-hot-takes:v1";
 
+const legacyById: Record<string, Anime> = Object.fromEntries(LEGACY_ANIMES.map((a) => [a.id, a]));
+
 export function isValidRating(value: number): boolean {
   return Number.isInteger(value) && value >= 1 && value <= 10;
 }
@@ -39,16 +45,30 @@ export function isValidTag(value: string): value is OpinionTag {
   return (OPINION_TAGS as readonly string[]).includes(value);
 }
 
+function isValidAnime(value: unknown, id: string): value is Anime {
+  const a = value as Anime | null;
+  return Boolean(a && a.id === id && typeof a.title === "string" && typeof a.image === "string");
+}
+
 export function loadHotTakes(storage: Pick<Storage, "getItem">): HotTakeMap {
   try {
     const raw = storage.getItem(STORAGE_KEY);
     if (!raw) return {};
-    const parsed = JSON.parse(raw) as HotTakeMap;
+    const parsed = JSON.parse(raw) as Record<string, Partial<HotTake>>;
     const clean: HotTakeMap = {};
     for (const [id, take] of Object.entries(parsed)) {
-      if (take && isValidRating(take.rating) && isValidTag(take.tag)) {
-        clean[id] = { ...take, comment: String(take.comment ?? "").slice(0, COMMENT_MAX) };
-      }
+      if (!take || !isValidRating(take.rating ?? NaN) || !isValidTag(String(take.tag))) continue;
+      // Takes saved before the MyAnimeList search had no snapshot: restore it from the old list.
+      const anime = isValidAnime(take.anime, id) ? take.anime : legacyById[id];
+      if (!anime) continue;
+      clean[id] = {
+        animeId: id,
+        anime: { ...anime, genre: anime.genre || "Anime", year: anime.year ?? null },
+        rating: take.rating!,
+        tag: take.tag as OpinionTag,
+        comment: String(take.comment ?? "").slice(0, COMMENT_MAX),
+        updatedAt: Number(take.updatedAt) || 0,
+      };
     }
     return clean;
   } catch {
