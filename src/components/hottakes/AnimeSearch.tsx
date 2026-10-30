@@ -30,8 +30,7 @@ export function AnimeSearch({ takes, onOpen, onShare }: Props) {
     staleTime: 10 * 60_000,
     retry: false,
     // Keep the last results on screen while the next search loads.
-    placeholderData: (prev: Anime[] | undefined) =>
-      searching ? keepPreviousData(prev) : undefined,
+    placeholderData: (prev) => (searching ? prev : undefined),
   });
 
   const typing = query.trim() !== term;
