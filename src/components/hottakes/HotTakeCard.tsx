@@ -75,23 +75,23 @@ export function HotTakeCard({ anime, saved, onOpen, onShare }: Props) {
               <ImageDown />
             </Button>
           )}
-          <Button
-            type="button"
-            variant={saved ? "neon" : "hot"}
-            size="sm"
-            className="h-7 px-2.5 text-xs"
-            onClick={() => onOpen(anime)}
-          >
-            {saved ? (
-              <>
-                <Pencil /> Editar
-              </>
-            ) : (
-              <>
-                <Flame /> Opinar
-              </>
-            )}
-          </Button>
+          {saved ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7 text-muted-foreground hover:text-highlight"
+              onClick={() => onOpen(anime)}
+              aria-label={`Editar opinião sobre ${anime.title}`}
+              title="Editar opinião"
+            >
+              <Pencil />
+            </Button>
+          ) : (
+            <Button type="button" variant="hot" size="sm" className="h-7 px-2.5 text-xs" onClick={() => onOpen(anime)}>
+              <Flame /> Opinar
+            </Button>
+          )}
         </div>
       </div>
     </article>
