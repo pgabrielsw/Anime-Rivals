@@ -42,7 +42,12 @@ type CaptureState = {
 export function useCapturedImage(enabled: boolean, key: string) {
   const nodeRef = useRef<HTMLDivElement | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const [state, setState] = useState<CaptureState>({ blob: null, url: null, busy: false, error: false });
+  const [state, setState] = useState<CaptureState>({
+    blob: null,
+    url: null,
+    busy: false,
+    error: false,
+  });
 
   useEffect(() => {
     if (!enabled) return;

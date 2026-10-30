@@ -88,7 +88,13 @@ export function HotTakeCard({ anime, saved, onOpen, onShare }: Props) {
               <Pencil />
             </Button>
           ) : (
-            <Button type="button" variant="hot" size="sm" className="h-7 px-2.5 text-xs" onClick={() => onOpen(anime)}>
+            <Button
+              type="button"
+              variant="hot"
+              size="sm"
+              className="h-7 px-2.5 text-xs"
+              onClick={() => onOpen(anime)}
+            >
               <Flame /> Opinar
             </Button>
           )}
