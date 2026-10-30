@@ -3,13 +3,22 @@ export type Anime = {
   title: string;
   image: string;
   genre: string;
-  year: number;
+  year: number | null;
 };
+
+/** "Ação · 2013" — skips the year when MyAnimeList doesn't have one. */
+export function animeMeta(anime: Pick<Anime, "genre" | "year">): string {
+  return anime.year ? `${anime.genre} · ${anime.year}` : anime.genre;
+}
 
 const cover = (path: string) =>
   `https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/${path}`;
 
-export const ANIMES: Anime[] = [
+/**
+ * The original built-in list. Anime now come from MyAnimeList; this list is only
+ * used to restore covers for opinions saved before that change.
+ */
+export const LEGACY_ANIMES: Anime[] = [
   { id: "aot", title: "Attack on Titan", image: cover("bx16498-buvcRTBx4NSm.jpg"), genre: "Ação", year: 2013 },
   { id: "demon-slayer", title: "Demon Slayer", image: cover("bx101922-WBsBl0ClmgYL.jpg"), genre: "Ação", year: 2019 },
   { id: "jjk", title: "Jujutsu Kaisen", image: cover("bx113415-LHBAeoZDIsnF.jpg"), genre: "Sobrenatural", year: 2020 },
