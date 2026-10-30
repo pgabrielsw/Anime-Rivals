@@ -8,6 +8,11 @@ export function createEmptySlots(): Slots {
   return Array.from({ length: SLOT_COUNT }, () => null);
 }
 
+/** A round needs at least one different anime per slot. */
+export function canStartRound(pool: Anime[]): boolean {
+  return new Set(pool.map((a) => a.id)).size >= SLOT_COUNT;
+}
+
 /** Shuffle the pool and pick one anime per slot for the round (no repeats). */
 export function createRoundQueue(pool: Anime[], random: () => number = Math.random): Anime[] {
   const copy = [...pool];
