@@ -5,7 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design system — "Anime Hot Takes & Blind Ranking"
+ * Design system — "Anime Rivals"
  * Direction: otaku / cyberpunk arcade. Deep zinc-black, glass panels,
  * neon purple, hot pink and cyan glows. All colors use oklch.
  */
@@ -573,4 +573,44 @@
     color-mix(in oklab, var(--foreground) 45%, transparent),
     transparent
   );
+}
+
+/* ---------- Loading states ---------- */
+
+@keyframes shimmer-sweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@utility skeleton-shimmer {
+  background-color: var(--glass);
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in oklab, var(--neon-purple) 22%, transparent) 45%,
+    color-mix(in oklab, var(--neon-cyan) 22%, transparent) 55%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  animation: shimmer-sweep 1.6s linear infinite;
+}
+
+@keyframes spin-neon {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@utility neon-spinner {
+  display: inline-block;
+  border-radius: 9999px;
+  background: conic-gradient(from 0deg, transparent 10%, var(--neon-purple), var(--neon-pink), var(--neon-cyan));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  filter: drop-shadow(0 0 6px var(--neon-pink));
+  animation: spin-neon 0.9s linear infinite;
 }

@@ -1,4 +1,4 @@
-import type { Anime } from "@/data/animes";
+import { animeMeta, type Anime } from "@/data/animes";
 import type { Slots } from "@/lib/blind-ranking";
 import type { HotTake, OpinionTag } from "@/lib/hot-takes";
 import { cn } from "@/lib/utils";
@@ -20,13 +20,15 @@ const TAG_SOLID: Record<OpinionTag, string> = {
 };
 
 /**
- * Higher-res cover with a distinct URL: the page already cached the small covers
- * without CORS headers, and reusing that cache entry would block the capture.
+ * Cover with a distinct URL: the page may have cached the same image without
+ * CORS headers, and reusing that cache entry would block the capture.
  */
 function shareCover(url: string) {
-  // Only "bx" covers have a large version on AniList.
-  const hiRes = url.includes("/cover/medium/bx") ? url.replace("/cover/medium/", "/cover/large/") : url;
-  return `${hiRes}?share=1`;
+  // Legacy AniList covers: only "bx" ones have a large version.
+  const hiRes = url.includes("/cover/medium/bx")
+    ? url.replace("/cover/medium/", "/cover/large/")
+    : url;
+  return `${hiRes}${hiRes.includes("?") ? "&" : "?"}share=1`;
 }
 
 function today() {
@@ -50,14 +52,18 @@ function CardFooter({ signature }: { signature: string }) {
   return (
     <div className="mt-auto flex items-end justify-between border-t-2 border-glass-border pt-7">
       <div>
-        <p className="font-hud text-[18px] uppercase tracking-[0.3em] text-muted-foreground">Assinado por</p>
+        <p className="font-hud text-[18px] uppercase tracking-[0.3em] text-muted-foreground">
+          Assinado por
+        </p>
         <p className="mt-1 font-display text-[44px] leading-none text-neon-pink">
           {signature.trim() || "Anônimo"}
         </p>
       </div>
       <div className="text-right">
-        <p className="font-display text-[26px] uppercase leading-tight text-highlight">Anime Hot Takes</p>
-        <p className="font-display text-[26px] uppercase leading-tight text-neon-purple">&amp; Blind Ranking</p>
+        <p className="font-display text-[40px] uppercase leading-none">
+          <span className="text-highlight">Anime</span>{" "}
+          <span className="text-neon-pink">Rivals</span>
+        </p>
         <p className="mt-1 font-hud text-[16px] text-muted-foreground">{today()}</p>
       </div>
     </div>
@@ -70,12 +76,14 @@ export function RankingShareCard({ slots, signature }: { slots: Slots; signature
     <CardFrame>
       <div className="flex flex-1 flex-col px-14 pb-14 pt-14">
         <p className="font-hud text-[20px] font-bold uppercase tracking-[0.4em] text-highlight">
-          アニメ // Blind Ranking
+          アニメ // Ranking às Cegas
         </p>
         <h1 className="mt-2 font-display text-[92px] uppercase leading-none">
           Meu Top <span className="text-neon-pink">10</span>
         </h1>
-        <p className="mt-2 text-[24px] text-muted-foreground">Montado às cegas, sem arrependimentos.</p>
+        <p className="mt-2 text-[24px] text-muted-foreground">
+          Montado às cegas, sem arrependimentos.
+        </p>
 
         {champion && (
           <div className="mt-8 flex items-center gap-8 rounded-3xl border-4 border-gold bg-card p-6">
@@ -90,10 +98,10 @@ export function RankingShareCard({ slots, signature }: { slots: Slots; signature
               <p className="font-hud text-[22px] font-bold uppercase tracking-[0.3em] text-gold">
                 👑 01 · Lugar de Honra
               </p>
-              <p className="mt-3 font-display text-[56px] leading-[1.05]">{champion.title}</p>
-              <p className="mt-3 text-[26px] text-muted-foreground">
-                {champion.genre} · {champion.year}
+              <p className="mt-3 line-clamp-3 font-display text-[56px] leading-[1.05]">
+                {champion.title}
               </p>
+              <p className="mt-3 text-[26px] text-muted-foreground">{animeMeta(champion)}</p>
             </div>
           </div>
         )}
@@ -122,7 +130,9 @@ export function RankingShareCard({ slots, signature }: { slots: Slots; signature
                   className="shrink-0 rounded-lg object-cover"
                 />
                 <span className="min-w-0">
-                  <span className="block text-[24px] font-bold leading-tight">{anime.title}</span>
+                  <span className="line-clamp-2 block text-[24px] font-bold leading-tight">
+                    {anime.title}
+                  </span>
                   <span className="block text-[18px] text-muted-foreground">{anime.genre}</span>
                 </span>
               </li>
@@ -157,7 +167,7 @@ export function HotTakeShareCard({
         />
         <div className="share-cover-fade absolute inset-0" />
         <div className="absolute left-14 top-14 rounded-full border-2 border-neon-pink bg-background px-6 py-2 font-hud text-[22px] font-black uppercase tracking-[0.3em] text-neon-pink">
-          🔥 Hot Take
+          🔥 Opinião Polêmica
         </div>
         <div
           style={{ width: 190, height: 190 }}
@@ -166,7 +176,12 @@ export function HotTakeShareCard({
             top ? "border-gold" : "border-highlight",
           )}
         >
-          <span className={cn("font-hud text-[84px] font-black leading-none", top ? "text-gold" : "text-highlight")}>
+          <span
+            className={cn(
+              "font-hud text-[84px] font-black leading-none",
+              top ? "text-gold" : "text-highlight",
+            )}
+          >
             {take.rating}
           </span>
           <span className="font-hud text-[22px] text-muted-foreground">/10</span>
@@ -175,9 +190,11 @@ export function HotTakeShareCard({
 
       <div className="-mt-28 flex flex-1 flex-col px-14 pb-14">
         <p className="relative font-hud text-[22px] uppercase tracking-[0.3em] text-highlight">
-          {anime.genre} · {anime.year}
+          {animeMeta(anime)}
         </p>
-        <h1 className="relative mt-2 font-display text-[76px] leading-[1.02]">{anime.title}</h1>
+        <h1 className="relative mt-2 line-clamp-3 font-display text-[76px] leading-[1.02]">
+          {anime.title}
+        </h1>
         <div className="mt-6 flex">
           <span
             className={cn(

@@ -2,7 +2,7 @@ import type { Anime } from "@/data/animes";
 import type { HotTake } from "@/lib/hot-takes";
 import type { Slots } from "@/lib/blind-ranking";
 
-export const APP_NAME = "Anime Hot Takes & Blind Ranking";
+export const APP_NAME = "Anime Rivals";
 export const SIGNATURE_KEY = "anime-hot-takes:signature";
 export const SIGNATURE_MAX = 32;
 
@@ -34,7 +34,7 @@ export function formatRankingText(slots: Slots, signature = ""): string {
 export function formatHotTakeText(anime: Anime, take: HotTake, signature = ""): string {
   const sign = signature.trim();
   return [
-    `🔥 HOT TAKE — ${anime.title}`,
+    `🔥 OPINIÃO POLÊMICA — ${anime.title}`,
     `Nota: ${take.rating}/10 · ${take.tag}`,
     ...(take.comment ? [`"${take.comment}"`] : []),
     ...(sign ? [`— ${sign}`] : []),
