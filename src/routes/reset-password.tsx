@@ -35,7 +35,9 @@ function ResetPasswordPage() {
       if (event === "PASSWORD_RECOVERY" || session) setHasSession(true);
     });
     void supabase.auth.getSession().then(({ data }) => {
-      setHasSession(Boolean(data.session) || isRecovery ? Boolean(data.session) || null : false);
+      // No session yet but a recovery link: wait for PASSWORD_RECOVERY.
+      if (data.session) setHasSession(true);
+      else if (!isRecovery) setHasSession(false);
     });
     return () => sub.subscription.unsubscribe();
   }, []);
