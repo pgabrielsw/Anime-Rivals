@@ -16,7 +16,9 @@ import {
 const raw = (id: number, extra: Partial<JikanAnime> = {}): JikanAnime => ({
   mal_id: id,
   title: `Anime ${id}`,
-  images: { jpg: { image_url: `https://cdn/${id}.jpg`, large_image_url: `https://cdn/${id}l.jpg` } },
+  images: {
+    jpg: { image_url: `https://cdn/${id}.jpg`, large_image_url: `https://cdn/${id}l.jpg` },
+  },
   genres: [{ name: "Action" }],
   year: 2020,
   ...extra,
@@ -47,7 +49,9 @@ function fakeClient(responses: Array<() => Response | Promise<Response>>) {
 
 describe("MyAnimeList mapping", () => {
   it("uses the HD cover, English title and a Portuguese genre", () => {
-    const a = toAnime(raw(16498, { title: "Shingeki no Kyojin", title_english: "Attack on Titan" }));
+    const a = toAnime(
+      raw(16498, { title: "Shingeki no Kyojin", title_english: "Attack on Titan" }),
+    );
     expect(a).toEqual({
       id: "mal-16498",
       title: "Attack on Titan",
@@ -59,7 +63,11 @@ describe("MyAnimeList mapping", () => {
 
   it("skips 'Award Winning' and falls back to the airing year", () => {
     const a = toAnime(
-      raw(1, { year: null, genres: [{ name: "Award Winning" }, { name: "Drama" }], aired: { prop: { from: { year: 1998 } } } }),
+      raw(1, {
+        year: null,
+        genres: [{ name: "Award Winning" }, { name: "Drama" }],
+        aired: { prop: { from: { year: 1998 } } },
+      }),
     );
     expect(a.genre).toBe("Drama");
     expect(a.year).toBe(1998);
@@ -126,7 +134,10 @@ describe("Rate limit handling", () => {
   });
 
   it("spaces back-to-back requests at least 400ms apart", async () => {
-    const { client, sleeps } = fakeClient([() => json({ data: [raw(1)] }), () => json({ data: [raw(2)] })]);
+    const { client, sleeps } = fakeClient([
+      () => json({ data: [raw(1)] }),
+      () => json({ data: [raw(2)] }),
+    ]);
     await client.rankingPool("top");
     expect(sleeps).toEqual([400]);
   });

@@ -23,7 +23,10 @@ export function ApiError({
         className,
       )}
     >
-      <WifiOff className="h-9 w-9 text-neon-pink drop-shadow-[0_0_10px_var(--neon-pink)]" aria-hidden />
+      <WifiOff
+        className="h-9 w-9 text-neon-pink drop-shadow-[0_0_10px_var(--neon-pink)]"
+        aria-hidden
+      />
       <div>
         <p className="font-display text-lg uppercase">Ops, deu ruim no MyAnimeList</p>
         <p className="mt-1 text-sm text-muted-foreground">{friendlyError(error)}</p>
@@ -46,14 +49,23 @@ export function RateLimitNotice() {
       role="status"
       className="glass-strong animate-rise-in fixed bottom-20 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full px-4 py-2 text-xs shadow-cyan"
     >
-      <Hourglass className="h-4 w-4 animate-spin text-highlight [animation-duration:2s]" aria-hidden />
+      <Hourglass
+        className="h-4 w-4 animate-spin text-highlight [animation-duration:2s]"
+        aria-hidden
+      />
       Muita gente consultando o MyAnimeList — tentando de novo em instantes…
     </div>
   );
 }
 
 /** Neon spinner with a label, for list and round loading. */
-export function NeonSpinner({ label, className }: { label: string; className?: string | undefined }) {
+export function NeonSpinner({
+  label,
+  className,
+}: {
+  label: string;
+  className?: string | undefined;
+}) {
   return (
     <div role="status" className={cn("flex flex-col items-center gap-3 text-center", className)}>
       <span className="neon-spinner h-12 w-12" aria-hidden />

@@ -23,7 +23,9 @@ export function HotTakeCard({ anime, saved, onOpen, onShare }: Props) {
         type="button"
         onClick={() => onOpen(anime)}
         className="relative aspect-[3/4] w-full overflow-hidden text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        aria-label={saved ? `Editar opinião sobre ${anime.title}` : `Dar opinião sobre ${anime.title}`}
+        aria-label={
+          saved ? `Editar opinião sobre ${anime.title}` : `Dar opinião sobre ${anime.title}`
+        }
       >
         <CoverImage
           src={anime.image}
@@ -37,7 +39,10 @@ export function HotTakeCard({ anime, saved, onOpen, onShare }: Props) {
           <RatingSeal rating={saved?.rating} size="sm" />
         </div>
         <div className="absolute inset-x-0 bottom-0 p-3">
-          <Badge variant="outline" className="mb-1.5 border-highlight/60 bg-background/60 text-[10px] text-highlight">
+          <Badge
+            variant="outline"
+            className="mb-1.5 border-highlight/60 bg-background/60 text-[10px] text-highlight"
+          >
             {anime.genre}
           </Badge>
           <h3 className="line-clamp-2 font-display text-base leading-tight">{anime.title}</h3>
@@ -47,7 +52,10 @@ export function HotTakeCard({ anime, saved, onOpen, onShare }: Props) {
 
       <div className="flex items-center justify-between gap-2 p-2.5">
         {saved ? (
-          <Badge variant="outline" className={cn("min-w-0 truncate text-[10px]", TAG_STYLES[saved.tag])}>
+          <Badge
+            variant="outline"
+            className={cn("min-w-0 truncate text-[10px]", TAG_STYLES[saved.tag])}
+          >
             {saved.tag}
           </Badge>
         ) : (
@@ -67,7 +75,13 @@ export function HotTakeCard({ anime, saved, onOpen, onShare }: Props) {
               <ImageDown />
             </Button>
           )}
-          <Button type="button" variant={saved ? "neon" : "hot"} size="sm" className="h-7 px-2.5 text-xs" onClick={() => onOpen(anime)}>
+          <Button
+            type="button"
+            variant={saved ? "neon" : "hot"}
+            size="sm"
+            className="h-7 px-2.5 text-xs"
+            onClick={() => onOpen(anime)}
+          >
             {saved ? (
               <>
                 <Pencil /> Editar

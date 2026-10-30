@@ -1,6 +1,12 @@
 import { cn } from "@/lib/utils";
 
-export function RatingSeal({ rating, size = "md" }: { rating?: number | undefined; size?: "sm" | "md" }) {
+export function RatingSeal({
+  rating,
+  size = "md",
+}: {
+  rating?: number | undefined;
+  size?: "sm" | "md";
+}) {
   const top = rating !== undefined && rating >= 9;
   return (
     <div
@@ -15,7 +21,11 @@ export function RatingSeal({ rating, size = "md" }: { rating?: number | undefine
         <span
           className={cn(
             size === "md" ? "text-lg" : "text-sm",
-            rating === undefined ? "text-muted-foreground" : top ? "glow-text-gold" : "glow-text-cyan",
+            rating === undefined
+              ? "text-muted-foreground"
+              : top
+                ? "glow-text-gold"
+                : "glow-text-cyan",
           )}
         >
           {rating ?? "?"}

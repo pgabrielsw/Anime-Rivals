@@ -45,7 +45,13 @@ export function HotTakeEditDialog({ anime, take, onOpenChange, onSave, onDelete,
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!anime || !canSave) return;
-    onSave({ animeId: anime.id, anime, rating: Number(rating), tag: tag as OpinionTag, comment: comment.trim() });
+    onSave({
+      animeId: anime.id,
+      anime,
+      rating: Number(rating),
+      tag: tag as OpinionTag,
+      comment: comment.trim(),
+    });
     onOpenChange(false);
   };
 
@@ -57,7 +63,9 @@ export function HotTakeEditDialog({ anime, take, onOpenChange, onSave, onDelete,
             {editing ? "Editar" : "Sua"} <span className="text-neon">Opinião</span>
           </DialogTitle>
           <DialogDescription>
-            {editing ? "Mude a nota, a opinião ou o comentário." : "Dê a nota, escolha a tag e solte o verbo."}
+            {editing
+              ? "Mude a nota, a opinião ou o comentário."
+              : "Dê a nota, escolha a tag e solte o verbo."}
           </DialogDescription>
         </DialogHeader>
 

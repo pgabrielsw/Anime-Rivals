@@ -15,7 +15,8 @@ export const TAG_STYLES: Record<OpinionTag, string> = {
   Superestimado: "tag-glow border-tag-overrated/70 bg-tag-overrated/15 text-tag-overrated",
   Subestimado: "tag-glow border-tag-underrated/70 bg-tag-underrated/15 text-tag-underrated",
   "Obra-Prima": "tag-glow border-tag-masterpiece/70 bg-tag-masterpiece/15 text-tag-masterpiece",
-  Decepcionante: "tag-glow border-tag-disappointing/70 bg-tag-disappointing/15 text-tag-disappointing",
+  Decepcionante:
+    "tag-glow border-tag-disappointing/70 bg-tag-disappointing/15 text-tag-disappointing",
 };
 
 export const RATINGS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;

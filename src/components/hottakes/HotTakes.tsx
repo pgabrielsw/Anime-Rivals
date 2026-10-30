@@ -96,7 +96,10 @@ export function HotTakes() {
         <AnimeSearch takes={takes} onOpen={setFormAnime} onShare={setSharingId} />
       </section>
 
-      <aside aria-labelledby="my-takes" className="order-1 lg:order-2 lg:sticky lg:top-6 lg:self-start">
+      <aside
+        aria-labelledby="my-takes"
+        className="order-1 lg:order-2 lg:sticky lg:top-6 lg:self-start"
+      >
         <div className="glow-frame rounded-2xl">
           <div className="glass-strong rounded-[calc(1rem-2px)] border-0 p-4 sm:p-5">
             <div className="mb-4 flex items-center justify-between">
@@ -104,7 +107,9 @@ export function HotTakes() {
                 <Flame className="h-5 w-5 text-neon-pink drop-shadow-[0_0_8px_var(--neon-pink)]" />
                 <span className="text-neon">Minhas Opiniões</span>
               </h2>
-              <Badge className="bg-neon font-hud text-primary-foreground shadow-neon">{all.length}</Badge>
+              <Badge className="bg-neon font-hud text-primary-foreground shadow-neon">
+                {all.length}
+              </Badge>
             </div>
 
             {all.length > 0 && (
@@ -152,7 +157,12 @@ export function HotTakes() {
             ) : list.length === 0 ? (
               <div className="rounded-xl border border-dashed border-glass-border p-5 text-center">
                 <p className="text-sm text-muted-foreground">Nenhuma opinião com essa tag.</p>
-                <Button variant="link" size="sm" onClick={() => setTagFilter("all")} className="text-highlight">
+                <Button
+                  variant="link"
+                  size="sm"
+                  onClick={() => setTagFilter("all")}
+                  className="text-highlight"
+                >
                   Ver todos
                 </Button>
               </div>
@@ -165,17 +175,29 @@ export function HotTakes() {
                       key={take.animeId}
                       className="glass animate-rise-in flex gap-3 rounded-xl p-2.5 transition-colors hover:border-primary/50"
                     >
-                      <CoverImage src={anime.image} alt="" className="h-16 w-11 shrink-0 rounded-md" />
+                      <CoverImage
+                        src={anime.image}
+                        alt=""
+                        className="h-16 w-11 shrink-0 rounded-md"
+                      />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-bold">{anime.title}</p>
-                        <Badge variant="outline" className={cn("mt-1 text-[10px]", TAG_STYLES[take.tag])}>
+                        <Badge
+                          variant="outline"
+                          className={cn("mt-1 text-[10px]", TAG_STYLES[take.tag])}
+                        >
                           {take.tag}
                         </Badge>
                         {take.comment && (
-                          <p className="mt-1.5 text-xs italic text-muted-foreground">"{take.comment}"</p>
+                          <p className="mt-1.5 text-xs italic text-muted-foreground">
+                            "{take.comment}"
+                          </p>
                         )}
                         <div className="mt-1.5 flex gap-0.5">
-                          <IconAction label={`Editar opinião sobre ${anime.title}`} onClick={() => setFormAnime(anime)}>
+                          <IconAction
+                            label={`Editar opinião sobre ${anime.title}`}
+                            onClick={() => setFormAnime(anime)}
+                          >
                             <Pencil />
                           </IconAction>
                           <IconAction
@@ -269,7 +291,9 @@ function IconAction({
       title={label}
       className={cn(
         "h-7 w-7 text-muted-foreground",
-        danger ? "hover:bg-destructive/15 hover:text-destructive" : "hover:bg-highlight/10 hover:text-highlight",
+        danger
+          ? "hover:bg-destructive/15 hover:text-destructive"
+          : "hover:bg-highlight/10 hover:text-highlight",
       )}
     >
       {children}

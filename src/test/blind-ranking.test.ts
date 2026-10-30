@@ -84,16 +84,31 @@ describe("Hot takes", () => {
   });
 
   it("keeps the anime saved with a MyAnimeList take", () => {
-    const anime = { id: "mal-52991", title: "Frieren", image: "https://cdn.myanimelist.net/x.jpg", genre: "Aventura", year: 2023 };
+    const anime = {
+      id: "mal-52991",
+      title: "Frieren",
+      image: "https://cdn.myanimelist.net/x.jpg",
+      genre: "Aventura",
+      year: 2023,
+    };
     const raw = JSON.stringify({
-      "mal-52991": { animeId: "mal-52991", anime, rating: 10, tag: "Obra-Prima", comment: "", updatedAt: 5 },
+      "mal-52991": {
+        animeId: "mal-52991",
+        anime,
+        rating: 10,
+        tag: "Obra-Prima",
+        comment: "",
+        updatedAt: 5,
+      },
     });
     expect(loadHotTakes({ getItem: () => raw })["mal-52991"]?.anime.title).toBe("Frieren");
   });
 
   it("restores the cover of takes saved before the search existed", () => {
-    const raw = JSON.stringify({ aot: { animeId: "aot", rating: 9, tag: "Obra-Prima", comment: "", updatedAt: 1 } });
-    expect(loadHotTakes({ getItem: () => raw }).aot?.anime.title).toBe("Attack on Titan");
+    const raw = JSON.stringify({
+      aot: { animeId: "aot", rating: 9, tag: "Obra-Prima", comment: "", updatedAt: 1 },
+    });
+    expect(loadHotTakes({ getItem: () => raw })["aot"]?.anime.title).toBe("Attack on Titan");
   });
 });
 

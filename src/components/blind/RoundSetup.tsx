@@ -24,8 +24,8 @@ export function RoundSetup({
   return (
     <div className="animate-rise-in flex flex-col gap-4">
       <p className="text-sm text-muted-foreground">
-        Escolha de onde vêm os animes. Vamos sortear <strong className="text-foreground">10</strong> direto
-        do MyAnimeList — e você só vê um por vez.
+        Escolha de onde vêm os animes. Vamos sortear <strong className="text-foreground">10</strong>{" "}
+        direto do MyAnimeList — e você só vê um por vez.
       </p>
       <div role="radiogroup" aria-label="Filtro da rodada" className="grid gap-2">
         {RANKING_FILTER_IDS.map((id) => {
@@ -48,14 +48,20 @@ export function RoundSetup({
               <span
                 className={cn(
                   "grid h-9 w-9 shrink-0 place-items-center rounded-lg border transition-colors",
-                  active ? "border-highlight text-highlight" : "border-glass-border text-muted-foreground group-hover:text-foreground",
+                  active
+                    ? "border-highlight text-highlight"
+                    : "border-glass-border text-muted-foreground group-hover:text-foreground",
                 )}
               >
                 <Icon className="h-4 w-4" aria-hidden />
               </span>
               <span className="min-w-0">
-                <span className="block text-sm font-bold leading-tight">{RANKING_FILTERS[id].label}</span>
-                <span className="block text-xs text-muted-foreground">{RANKING_FILTERS[id].hint}</span>
+                <span className="block text-sm font-bold leading-tight">
+                  {RANKING_FILTERS[id].label}
+                </span>
+                <span className="block text-xs text-muted-foreground">
+                  {RANKING_FILTERS[id].hint}
+                </span>
               </span>
             </button>
           );

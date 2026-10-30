@@ -19,7 +19,15 @@ type Props = {
 };
 
 /** Rating + opinion + comment inputs shared by the anime card and the quick-edit dialog. */
-export function HotTakeFields({ animeTitle, rating, tag, comment, onRating, onTag, onComment }: Props) {
+export function HotTakeFields({
+  animeTitle,
+  rating,
+  tag,
+  comment,
+  onRating,
+  onTag,
+  onComment,
+}: Props) {
   return (
     <>
       <div className="grid grid-cols-[92px_1fr] gap-2">

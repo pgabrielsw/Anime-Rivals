@@ -271,7 +271,10 @@ export function createJikanClient(deps: ClientDeps = {}) {
         }
         continue;
       }
-      throw new JikanError(res.status === 429 ? "rate" : res.status >= 500 ? "server" : "request", res.status);
+      throw new JikanError(
+        res.status === 429 ? "rate" : res.status >= 500 ? "server" : "request",
+        res.status,
+      );
     }
   }
 

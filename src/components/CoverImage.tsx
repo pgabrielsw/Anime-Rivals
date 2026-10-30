@@ -32,7 +32,10 @@ function CoverInner({ src, alt, className, imgClassName, lazy }: Props) {
     <div className={cn("relative overflow-hidden bg-popover", className)}>
       {state === "loading" && <div className="skeleton-shimmer absolute inset-0" aria-hidden />}
       {state === "error" ? (
-        <div className="absolute inset-0 grid place-items-center text-muted-foreground" aria-label={alt}>
+        <div
+          className="absolute inset-0 grid place-items-center text-muted-foreground"
+          aria-label={alt}
+        >
           <ImageOff className="h-1/4 max-h-8 w-1/4 max-w-8" aria-hidden />
         </div>
       ) : (

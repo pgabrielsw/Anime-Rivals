@@ -29,7 +29,9 @@ export function AnimeSearch({ takes, onOpen, onShare }: Props) {
     queryFn: ({ signal }) => (searching ? jikan.search(term, signal) : jikan.popular(signal)),
     staleTime: 10 * 60_000,
     retry: false,
-    placeholderData: searching ? keepPreviousData : undefined,
+    // Keep the last results on screen while the next search loads.
+    placeholderData: (prev: Anime[] | undefined) =>
+      searching ? keepPreviousData(prev) : undefined,
   });
 
   const typing = query.trim() !== term;
@@ -40,7 +42,10 @@ export function AnimeSearch({ takes, onOpen, onShare }: Props) {
   return (
     <div className="flex flex-col gap-5">
       <div className="relative">
-        <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-highlight" aria-hidden />
+        <Search
+          className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-highlight"
+          aria-hidden
+        />
         <Input
           type="search"
           value={query}
@@ -76,7 +81,9 @@ export function AnimeSearch({ takes, onOpen, onShare }: Props) {
           )}
         </h3>
         {tooShort && (
-          <p className="text-xs text-muted-foreground">Digite pelo menos {SEARCH_MIN_CHARS} letras</p>
+          <p className="text-xs text-muted-foreground">
+            Digite pelo menos {SEARCH_MIN_CHARS} letras
+          </p>
         )}
       </div>
 
@@ -96,7 +103,13 @@ export function AnimeSearch({ takes, onOpen, onShare }: Props) {
       ) : (
         <ResultGrid className={cn(results.isPlaceholderData && "opacity-60 transition-opacity")}>
           {list.map((anime) => (
-            <HotTakeCard key={anime.id} anime={anime} saved={takes[anime.id]} onOpen={onOpen} onShare={onShare} />
+            <HotTakeCard
+              key={anime.id}
+              anime={anime}
+              saved={takes[anime.id]}
+              onOpen={onOpen}
+              onShare={onShare}
+            />
           ))}
         </ResultGrid>
       )}
@@ -104,8 +117,16 @@ export function AnimeSearch({ takes, onOpen, onShare }: Props) {
   );
 }
 
-function ResultGrid({ className, children }: { className?: string | undefined; children: React.ReactNode }) {
+function ResultGrid({
+  className,
+  children,
+}: {
+  className?: string | undefined;
+  children: React.ReactNode;
+}) {
   return (
-    <div className={cn("grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4", className)}>{children}</div>
+    <div className={cn("grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4", className)}>
+      {children}
+    </div>
   );
 }
