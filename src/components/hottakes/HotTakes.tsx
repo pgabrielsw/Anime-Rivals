@@ -11,7 +11,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ANIMES } from "@/data/animes";
+import { CoverImage } from "@/components/CoverImage";
+import type { Anime } from "@/data/animes";
 import {
   OPINION_TAGS,
   TAG_STYLES,
@@ -26,18 +27,17 @@ import {
 } from "@/lib/hot-takes";
 import { playClick, playPop } from "@/lib/sfx";
 import { cn } from "@/lib/utils";
-import { HotTakeCard, RatingSeal } from "./HotTakeCard";
+import { AnimeSearch } from "./AnimeSearch";
 import { HotTakeEditDialog } from "./HotTakeEditDialog";
 import { HotTakeShareDialog } from "./HotTakeShareDialog";
-
-const animeById = Object.fromEntries(ANIMES.map((a) => [a.id, a]));
+import { RatingSeal } from "./RatingSeal";
 
 export function HotTakes() {
   const [takes, setTakes] = useState<HotTakeMap>({});
   const [loaded, setLoaded] = useState(false);
   const [sort, setSort] = useState<TakeSort>("recent");
   const [tagFilter, setTagFilter] = useState<TagFilter>("all");
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [formAnime, setFormAnime] = useState<Anime | null>(null);
   const [sharingId, setSharingId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -53,8 +53,8 @@ export function HotTakes() {
     const isUpdate = Boolean(takes[take.animeId]);
     setTakes((prev) => ({ ...prev, [take.animeId]: { ...take, updatedAt: Date.now() } }));
     playPop(take.rating);
-    toast.success(isUpdate ? "Hot take atualizado" : "Hot take salvo 🔥", {
-      description: animeById[take.animeId]?.title,
+    toast.success(isUpdate ? "Opinião atualizada" : "Opinião salva 🔥", {
+      description: take.anime.title,
     });
   };
 
@@ -67,8 +67,8 @@ export function HotTakes() {
       return next;
     });
     playClick();
-    toast("Hot take excluído", {
-      description: animeById[animeId]?.title,
+    toast("Opinião excluída", {
+      description: removed.anime.title,
       action: {
         label: "Desfazer",
         onClick: () => setTakes((prev) => ({ ...prev, [animeId]: removed })),
@@ -84,7 +84,7 @@ export function HotTakes() {
     return counts;
   }, [all]);
 
-  const editingTake = editingId ? (takes[editingId] ?? null) : null;
+  const formTake = formAnime ? (takes[formAnime.id] ?? null) : null;
   const sharingTake = sharingId ? (takes[sharingId] ?? null) : null;
 
   return (
@@ -93,17 +93,7 @@ export function HotTakes() {
         <h2 id="hot-grid" className="mb-5 font-display text-2xl uppercase sm:text-3xl">
           Dê sua <span className="text-neon">opinião</span>
         </h2>
-        <div className="grid gap-5 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3">
-          {ANIMES.map((anime) => (
-            <HotTakeCard
-              key={anime.id}
-              anime={anime}
-              saved={takes[anime.id]}
-              onSave={handleSave}
-              onShare={setSharingId}
-            />
-          ))}
-        </div>
+        <AnimeSearch takes={takes} onOpen={setFormAnime} onShare={setSharingId} />
       </section>
 
       <aside aria-labelledby="my-takes" className="order-1 lg:order-2 lg:sticky lg:top-6 lg:self-start">
@@ -112,7 +102,7 @@ export function HotTakes() {
             <div className="mb-4 flex items-center justify-between">
               <h2 id="my-takes" className="flex items-center gap-2 font-display text-lg uppercase">
                 <Flame className="h-5 w-5 text-neon-pink drop-shadow-[0_0_8px_var(--neon-pink)]" />
-                <span className="text-neon">Meus Hot Takes</span>
+                <span className="text-neon">Minhas Opiniões</span>
               </h2>
               <Badge className="bg-neon font-hud text-primary-foreground shadow-neon">{all.length}</Badge>
             </div>
@@ -122,7 +112,7 @@ export function HotTakes() {
                 <div className="flex items-center gap-2">
                   <SlidersHorizontal className="h-4 w-4 shrink-0 text-highlight" aria-hidden />
                   <Select value={sort} onValueChange={(v) => setSort(v as TakeSort)}>
-                    <SelectTrigger aria-label="Ordenar hot takes" className="glass h-8 text-xs">
+                    <SelectTrigger aria-label="Ordenar opiniões" className="glass h-8 text-xs">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="glass-strong">
@@ -154,14 +144,14 @@ export function HotTakes() {
 
             {all.length === 0 ? (
               <div className="rounded-xl border border-dashed border-glass-border p-6 text-center scanlines">
-                <p className="font-bold">Nenhum take ainda.</p>
+                <p className="font-bold">Nenhuma opinião ainda.</p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Dê uma nota, escolha uma opinião e solte o verbo.
+                  Pesquise um anime, dê uma nota e solte o verbo.
                 </p>
               </div>
             ) : list.length === 0 ? (
               <div className="rounded-xl border border-dashed border-glass-border p-5 text-center">
-                <p className="text-sm text-muted-foreground">Nenhum take com essa tag.</p>
+                <p className="text-sm text-muted-foreground">Nenhuma opinião com essa tag.</p>
                 <Button variant="link" size="sm" onClick={() => setTagFilter("all")} className="text-highlight">
                   Ver todos
                 </Button>
@@ -169,14 +159,13 @@ export function HotTakes() {
             ) : (
               <ul className="max-h-[50vh] space-y-2.5 overflow-y-auto pr-1 lg:max-h-[calc(100vh-17rem)]">
                 {list.map((take) => {
-                  const anime = animeById[take.animeId];
-                  if (!anime) return null;
+                  const anime = take.anime;
                   return (
                     <li
                       key={take.animeId}
                       className="glass animate-rise-in flex gap-3 rounded-xl p-2.5 transition-colors hover:border-primary/50"
                     >
-                      <img src={anime.image} alt="" className="h-16 w-11 shrink-0 rounded-md object-cover" />
+                      <CoverImage src={anime.image} alt="" className="h-16 w-11 shrink-0 rounded-md" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-bold">{anime.title}</p>
                         <Badge variant="outline" className={cn("mt-1 text-[10px]", TAG_STYLES[take.tag])}>
@@ -186,7 +175,7 @@ export function HotTakes() {
                           <p className="mt-1.5 text-xs italic text-muted-foreground">"{take.comment}"</p>
                         )}
                         <div className="mt-1.5 flex gap-0.5">
-                          <IconAction label={`Editar hot take de ${anime.title}`} onClick={() => setEditingId(anime.id)}>
+                          <IconAction label={`Editar opinião sobre ${anime.title}`} onClick={() => setFormAnime(anime)}>
                             <Pencil />
                           </IconAction>
                           <IconAction
@@ -196,7 +185,7 @@ export function HotTakes() {
                             <ImageDown />
                           </IconAction>
                           <IconAction
-                            label={`Apagar hot take de ${anime.title}`}
+                            label={`Apagar opinião sobre ${anime.title}`}
                             onClick={() => handleDelete(anime.id)}
                             danger
                           >
@@ -215,15 +204,15 @@ export function HotTakes() {
       </aside>
 
       <HotTakeEditDialog
-        anime={editingTake ? (animeById[editingTake.animeId] ?? null) : null}
-        take={editingTake}
-        onOpenChange={(open) => !open && setEditingId(null)}
+        anime={formAnime}
+        take={formTake}
+        onOpenChange={(open) => !open && setFormAnime(null)}
         onSave={handleSave}
         onDelete={handleDelete}
         onShare={setSharingId}
       />
       <HotTakeShareDialog
-        anime={sharingTake ? (animeById[sharingTake.animeId] ?? null) : null}
+        anime={sharingTake?.anime ?? null}
         take={sharingTake}
         onOpenChange={(open) => !open && setSharingId(null)}
       />
