@@ -104,12 +104,12 @@ function Index() {
             </a>{" "}
             via{" "}
             <a
-              href="https://jikan.moe"
+              href="https://tenrai.org"
               target="_blank"
               rel="noreferrer"
               className="text-highlight hover:underline"
             >
-              Jikan API
+              Tenrai
             </a>
           </p>
         </div>

@@ -11,7 +11,7 @@
 
 ## Project rules
 - Game and opinion rules (slot locking, round size, rating range, tag list, storage parsing) live as pure functions in `src/lib/` and are covered by `src/test/blind-ranking.test.ts`; UI components only call them — keeps rules testable without rendering.
-- Anime data comes from the public Jikan v4 API, called from the browser only through the client in `src/lib/jikan.ts` (request spacing, 429/5xx backoff, timeout, mapping to `Anime`), tested in `src/test/jikan.test.ts`; components read it via TanStack Query (`fetchQuery`/`useQuery`) for caching — never `fetch` Jikan directly, or the rate-limit queue is bypassed.
+- Anime data comes from a Jikan v4-compatible API (Tenrai, `JIKAN_BASE`; the public api.jikan.moe shut down 2026-10-01), called from the browser only through the client in `src/lib/jikan.ts` (request spacing, 429/5xx backoff, timeout, mapping to `Anime`), tested in `src/test/jikan.test.ts`; components read it via TanStack Query (`fetchQuery`/`useQuery`) for caching — never `fetch` Jikan directly, or the rate-limit queue is bypassed.
 - A saved opinion stores a snapshot of its anime (title, cover, genre, year) so the panel and share cards work without re-fetching; `src/data/animes.ts` only remains to restore takes saved before the API existed.
 - All state is client-side (React state + localStorage); read localStorage and shuffle only inside `useEffect` to avoid SSR hydration mismatches.
 - Share images: fixed-size 1080×1350 cards in `src/components/share/` render off-screen via `CaptureStage` and are captured with `html2canvas-pro` (handles oklch); the PNG is pre-generated while the dialog is open so the click downloads synchronously and keeps user activation.

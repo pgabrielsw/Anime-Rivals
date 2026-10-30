@@ -1,12 +1,13 @@
 import type { Anime } from "@/data/animes";
 
 /**
- * MyAnimeList data through the public Jikan API v4 (called from the browser).
- * Jikan allows ~3 requests/second and ~60/minute, so every call goes through a
- * small queue that spaces requests and retries politely on 429 / 5xx.
+ * MyAnimeList data through a Jikan v4-compatible API (called from the browser).
+ * The public api.jikan.moe was shut down on 2026-10-01; Tenrai serves the same
+ * schema (limit ~120 requests/minute per IP). Every call goes through a small
+ * queue that spaces requests and retries politely on 429 / 5xx.
  */
 
-export const JIKAN_BASE = "https://api.jikan.moe/v4";
+export const JIKAN_BASE = "https://api.tenrai.org/v1";
 export const MIN_GAP_MS = 400;
 export const MAX_RETRIES = 3;
 export const REQUEST_TIMEOUT_MS = 12_000;
