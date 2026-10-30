@@ -24,7 +24,9 @@ const TAG_SOLID: Record<OpinionTag, string> = {
  * without CORS headers, and reusing that cache entry would block the capture.
  */
 function shareCover(url: string) {
-  return `${url.replace("/cover/medium/", "/cover/large/")}?share=1`;
+  // Only "bx" covers have a large version on AniList.
+  const hiRes = url.includes("/cover/medium/bx") ? url.replace("/cover/medium/", "/cover/large/") : url;
+  return `${hiRes}?share=1`;
 }
 
 function today() {
