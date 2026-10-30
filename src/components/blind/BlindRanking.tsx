@@ -1,7 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
-import { Copy, Crown, ImageDown, Loader2, Lock, RefreshCw, RotateCcw, Shuffle, Trophy } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Copy, Crown, ImageDown, Loader2, Lock, RefreshCw, RotateCcw, Shuffle, SlidersHorizontal, Trophy } from "lucide-react";
 import { toast } from "sonner";
 
+import { ApiError, NeonSpinner } from "@/components/ApiStatus";
+import { CoverImage } from "@/components/CoverImage";
 import { CaptureStage, useCapturedImage } from "@/components/share/CaptureStage";
 import { RankingShareCard } from "@/components/share/ShareCards";
 import { SignatureInput } from "@/components/share/SignatureInput";
@@ -15,9 +18,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ANIMES, type Anime } from "@/data/animes";
+import { animeMeta, type Anime } from "@/data/animes";
 import {
   SLOT_COUNT,
+  canStartRound,
   createEmptySlots,
   createRoundQueue,
   filledCount,
@@ -27,9 +31,11 @@ import {
 } from "@/lib/blind-ranking";
 import { useSignature } from "@/hooks/use-signature";
 import { copyText, deliverFile, fireConfetti } from "@/lib/export-image";
+import { JikanError, RANKING_FILTERS, jikan, type RankingFilterId } from "@/lib/jikan";
 import { playClick, playLevelUp, playPop } from "@/lib/sfx";
 import { formatRankingText } from "@/lib/share";
 import { cn } from "@/lib/utils";
+import { RoundSetup } from "./RoundSetup";
 
 function rankGlow(position: number, filled: boolean) {
   if (position === 1) return "glow-text-gold";
@@ -39,27 +45,67 @@ function rankGlow(position: number, filled: boolean) {
   return "glow-text-purple";
 }
 
+type Phase = "setup" | "loading" | "error" | "playing";
+
 export function BlindRanking() {
+  const queryClient = useQueryClient();
+  const [filter, setFilter] = useState<RankingFilterId>("top");
+  const [phase, setPhase] = useState<Phase>("setup");
+  const [error, setError] = useState<unknown>(null);
   const [queue, setQueue] = useState<Anime[] | null>(null);
   const [slots, setSlots] = useState<Slots>(createEmptySlots);
   const [lastPlaced, setLastPlaced] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
   const [signature, setSignature] = useSignature();
+  const roundRef = useRef(0);
 
-  const startRound = useCallback(() => {
-    setQueue(createRoundQueue(ANIMES));
+  const resetBoard = () => {
+    roundRef.current += 1;
+    setQueue(null);
     setSlots(createEmptySlots());
     setLastPlaced(null);
     setShowResult(false);
-  }, []);
+  };
 
-  // Shuffle on the client only, so server and browser render the same first frame.
+  const backToSetup = () => {
+    resetBoard();
+    setPhase("setup");
+  };
+
+  const startRound = async () => {
+    resetBoard();
+    const round = roundRef.current;
+    setPhase("loading");
+    playClick();
+    try {
+      // Pools are cached per filter, so a new round with the same filter is instant.
+      const pool = await queryClient.fetchQuery({
+        queryKey: ["ranking-pool", filter],
+        queryFn: ({ signal }) => jikan.rankingPool(filter, signal),
+        staleTime: 30 * 60_000,
+      });
+      if (round !== roundRef.current) return;
+      if (!canStartRound(pool)) throw new JikanError("request");
+      setQueue(createRoundQueue(pool));
+      setPhase("playing");
+    } catch (err) {
+      if (round !== roundRef.current) return;
+      console.error(err);
+      setError(err);
+      setPhase("error");
+    }
+  };
+
+  // Warm the browser cache so each HD cover shows up instantly when its turn comes.
   useEffect(() => {
-    startRound();
-  }, [startRound]);
+    queue?.forEach((a) => {
+      const img = new Image();
+      img.src = a.image;
+    });
+  }, [queue]);
 
   const placed = filledCount(slots);
-  const current = queue && placed < SLOT_COUNT ? queue[placed] : null;
+  const current = phase === "playing" && queue && placed < SLOT_COUNT ? queue[placed] : null;
   const complete = isRoundComplete(slots);
   const rankingKey = `${slots.map((a) => a?.id ?? "-").join(",")}|${signature}`;
   const image = useCapturedImage(showResult && complete, rankingKey);
@@ -83,7 +129,7 @@ export function BlindRanking() {
   const handleExport = () => {
     if (!image.blob) return;
     playClick();
-    void deliverFile(image.blob, "meu-top-10-anime.png");
+    void deliverFile(image.blob, "meu-top-10-anime-rivals.png");
     toast.success("Imagem do ranking baixada 🏆");
   };
 
@@ -101,16 +147,36 @@ export function BlindRanking() {
       {/* Próximo anime */}
       <section aria-labelledby="next-anime" className="lg:sticky lg:top-6 lg:self-start">
         <div className="glass rounded-2xl p-5 sm:p-6">
-          <div className="mb-5 flex items-center justify-between">
+          <div className="mb-5 flex items-center justify-between gap-2">
             <h2 id="next-anime" className="font-hud text-sm font-bold uppercase text-neon">
-              Próximo Anime
+              {phase === "setup" ? "Monte a Rodada" : "Próximo Anime"}
             </h2>
-            <Badge variant="outline" className="glass font-hud text-highlight">
-              {Math.min(placed + 1, SLOT_COUNT).toString().padStart(2, "0")} / {SLOT_COUNT}
-            </Badge>
+            {phase === "playing" ? (
+              <Badge variant="outline" className="glass font-hud text-highlight">
+                {Math.min(placed + 1, SLOT_COUNT).toString().padStart(2, "0")} / {SLOT_COUNT}
+              </Badge>
+            ) : phase !== "setup" ? (
+              <Badge variant="outline" className="glass max-w-[60%] truncate text-[10px] text-muted-foreground">
+                {RANKING_FILTERS[filter].label}
+              </Badge>
+            ) : null}
           </div>
 
-          {current ? (
+          {phase === "setup" ? (
+            <RoundSetup value={filter} onChange={setFilter} onStart={() => void startRound()} />
+          ) : phase === "loading" ? (
+            <div className="flex flex-col items-center gap-5">
+              <div className="skeleton-shimmer mx-auto aspect-[3/4] w-full max-w-[260px] rounded-2xl" aria-hidden />
+              <NeonSpinner label="Sorteando 10 animes…" />
+            </div>
+          ) : phase === "error" ? (
+            <div className="flex flex-col gap-2">
+              <ApiError error={error} onRetry={() => void startRound()} />
+              <Button variant="ghost" size="sm" onClick={backToSetup} className="text-muted-foreground hover:text-highlight">
+                <SlidersHorizontal /> Trocar filtro
+              </Button>
+            </div>
+          ) : current ? (
             <div key={current.id} className="animate-reveal">
               <div className="glow-frame mx-auto w-full max-w-[260px] rounded-2xl">
                 <div className="relative aspect-[3/4] overflow-hidden rounded-[calc(1rem-2px)] bg-popover">
@@ -118,11 +184,7 @@ export function BlindRanking() {
                     className="shine-band animate-shine pointer-events-none absolute inset-y-0 left-0 z-10 w-1/3"
                     aria-hidden
                   />
-                  <img
-                    src={current.image}
-                    alt={`Capa de ${current.title}`}
-                    className="h-full w-full object-cover"
-                  />
+                  <CoverImage src={current.image} alt={`Capa de ${current.title}`} className="h-full w-full" />
                   <div className="absolute inset-0 scanlines opacity-40" aria-hidden />
                   <div className="absolute inset-0 bg-cover-fade" aria-hidden />
                   <div className="absolute inset-x-0 bottom-0 p-4">
@@ -130,7 +192,7 @@ export function BlindRanking() {
                       {current.genre}
                     </Badge>
                     <p className="font-display text-xl leading-tight">{current.title}</p>
-                    <p className="font-hud text-xs text-muted-foreground">{current.year}</p>
+                    {current.year && <p className="font-hud text-xs text-muted-foreground">{current.year}</p>}
                   </div>
                 </div>
               </div>
@@ -152,17 +214,15 @@ export function BlindRanking() {
                 >
                   Ver resultado
                 </Button>
-                <Button variant="hot" onClick={startRound}>
+                <Button variant="hot" onClick={backToSetup}>
                   <RotateCcw /> Reiniciar Jogo
                 </Button>
               </div>
             </div>
-          ) : (
-            <div className="mx-auto aspect-[3/4] w-full max-w-[260px] animate-pulse rounded-2xl bg-muted" />
-          )}
+          ) : null}
 
-          {!complete && (
-            <Button variant="ghost" size="sm" onClick={startRound} className="mt-4 w-full text-muted-foreground hover:text-highlight">
+          {phase === "playing" && !complete && (
+            <Button variant="ghost" size="sm" onClick={backToSetup} className="mt-4 w-full text-muted-foreground hover:text-highlight">
               <Shuffle /> Nova rodada
             </Button>
           )}
@@ -219,11 +279,11 @@ export function BlindRanking() {
 
                   {anime ? (
                     <span key={anime.id} className="animate-slot-content relative flex min-w-0 flex-1 items-center gap-3">
-                      <img
+                      <CoverImage
                         src={anime.image}
                         alt=""
                         className={cn(
-                          "shrink-0 rounded-md object-cover",
+                          "shrink-0 rounded-md",
                           honor ? "h-20 w-14 ring-2 ring-gold" : "h-14 w-10 ring-1 ring-glass-border",
                         )}
                       />
@@ -251,7 +311,7 @@ export function BlindRanking() {
                           </span>
                         )}
                         <span className="text-sm text-muted-foreground transition-colors group-hover:text-foreground">
-                          {current ? "Colocar aqui" : "Vazio"}
+                          {current ? "Colocar aqui" : phase === "loading" ? "Carregando…" : "Vazio"}
                         </span>
                       </span>
                       <span className="font-hud text-[10px] uppercase tracking-widest text-muted-foreground/60 transition-colors group-hover:text-highlight">
@@ -283,19 +343,17 @@ export function BlindRanking() {
               <div className="relative">
                 <Crown className="absolute -top-7 left-1/2 h-9 w-9 -translate-x-1/2 animate-float-soft text-gold drop-shadow-[0_0_12px_var(--gold)]" />
                 <div className="rounded-2xl bg-gold p-[3px] shadow-gold">
-                  <img
+                  <CoverImage
                     src={champion.image}
                     alt={`Capa de ${champion.title}`}
-                    className="h-44 w-32 rounded-[calc(1rem-3px)] object-cover sm:h-52 sm:w-36"
+                    className="h-44 w-32 rounded-[calc(1rem-3px)] sm:h-52 sm:w-36"
                   />
                 </div>
               </div>
               <div>
                 <p className="font-hud text-[10px] uppercase tracking-[0.35em] text-gold">Campeão · Lugar de Honra</p>
                 <p className="font-display text-2xl leading-tight">{champion.title}</p>
-                <p className="text-xs text-muted-foreground">
-                  {champion.genre} · {champion.year}
-                </p>
+                <p className="text-xs text-muted-foreground">{animeMeta(champion)}</p>
               </div>
             </div>
           )}
@@ -311,7 +369,7 @@ export function BlindRanking() {
                   <span className={cn("w-8 text-center font-hud text-base font-black", rankGlow(index + 1, true))}>
                     {(index + 1).toString().padStart(2, "0")}
                   </span>
-                  <img src={anime.image} alt="" className="h-10 w-7 rounded object-cover" />
+                  <CoverImage src={anime.image} alt="" className="h-10 w-7 shrink-0 rounded" />
                   <span className="min-w-0 flex-1 truncate text-sm font-bold">{anime.title}</span>
                 </li>
               ) : null,
@@ -340,7 +398,7 @@ export function BlindRanking() {
               <Copy /> Copiar Texto do Ranking
             </Button>
           </div>
-          <Button variant="hot" className="w-full" onClick={startRound}>
+          <Button variant="hot" className="w-full" onClick={backToSetup}>
             <RotateCcw /> Reiniciar Jogo
           </Button>
 
