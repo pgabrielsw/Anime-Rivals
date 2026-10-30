@@ -1,152 +1,97 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { Check, Flame, ImageDown } from "lucide-react";
+import { Flame, ImageDown, Pencil } from "lucide-react";
 
+import { CoverImage } from "@/components/CoverImage";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Anime } from "@/data/animes";
-import {
-  TAG_STYLES,
-  isValidTag,
-  type HotTake,
-  type OpinionTag,
-} from "@/lib/hot-takes";
+import { TAG_STYLES, type HotTake } from "@/lib/hot-takes";
 import { cn } from "@/lib/utils";
-import { HotTakeFields } from "./HotTakeFields";
+import { RatingSeal } from "./RatingSeal";
 
 type Props = {
   anime: Anime;
   saved?: HotTake | undefined;
-  onSave: (take: Omit<HotTake, "updatedAt">) => void;
+  onOpen: (anime: Anime) => void;
   onShare: (animeId: string) => void;
 };
 
-export function RatingSeal({ rating, size = "md" }: { rating?: number | undefined; size?: "sm" | "md" }) {
-  const top = rating !== undefined && rating >= 9;
+/** Search/popular result: click to rate it, or edit the opinion already given. */
+export function HotTakeCard({ anime, saved, onOpen, onShare }: Props) {
   return (
-    <div
-      className={cn(
-        "rating-seal shrink-0 font-hud font-black",
-        rating === undefined ? "rating-seal-empty" : top && "rating-seal-gold",
-        size === "md" ? "h-14 w-14" : "h-10 w-10",
-      )}
-      aria-label={rating === undefined ? "Sem nota" : `Nota ${rating} de 10`}
-    >
-      <span className="flex flex-col items-center leading-none">
-        <span
-          className={cn(
-            size === "md" ? "text-lg" : "text-sm",
-            rating === undefined ? "text-muted-foreground" : top ? "glow-text-gold" : "glow-text-cyan",
-          )}
-        >
-          {rating ?? "?"}
-        </span>
-        {size === "md" && <span className="mt-0.5 text-[8px] text-muted-foreground">/10</span>}
-      </span>
-    </div>
-  );
-}
-
-export function HotTakeCard({ anime, saved, onSave, onShare }: Props) {
-  const [rating, setRating] = useState<string>(saved ? String(saved.rating) : "");
-  const [tag, setTag] = useState<string>(saved?.tag ?? "");
-  const [comment, setComment] = useState(saved?.comment ?? "");
-
-  // Keep the form in sync when a take is loaded from storage or removed.
-  useEffect(() => {
-    setRating(saved ? String(saved.rating) : "");
-    setTag(saved?.tag ?? "");
-    setComment(saved?.comment ?? "");
-  }, [saved]);
-
-  const canSave = rating !== "" && isValidTag(tag);
-  const dirty =
-    !saved ||
-    String(saved.rating) !== rating ||
-    saved.tag !== tag ||
-    saved.comment !== comment.trim();
-
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!canSave) return;
-    onSave({
-      animeId: anime.id,
-      rating: Number(rating),
-      tag: tag as OpinionTag,
-      comment: comment.trim(),
-    });
-  };
-
-  return (
-    <article className="glass group flex flex-col overflow-hidden rounded-2xl transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:shadow-neon">
-      <div className="relative aspect-[16/10] overflow-hidden">
-        <img
+    <article className="glass group animate-rise-in relative flex flex-col overflow-hidden rounded-2xl transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:shadow-neon">
+      <button
+        type="button"
+        onClick={() => onOpen(anime)}
+        className="relative aspect-[3/4] w-full overflow-hidden text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        aria-label={saved ? `Editar opinião sobre ${anime.title}` : `Dar opinião sobre ${anime.title}`}
+      >
+        <CoverImage
           src={anime.image}
           alt={`Capa de ${anime.title}`}
-          loading="lazy"
-          className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+          lazy
+          className="h-full w-full"
+          imgClassName="object-top transition-transform duration-500 group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-cover-fade" aria-hidden />
-        <div className="absolute right-3 top-3">
-          <RatingSeal rating={saved?.rating} />
+        <div className="absolute right-2.5 top-2.5">
+          <RatingSeal rating={saved?.rating} size="sm" />
         </div>
-        <div className="absolute inset-x-0 bottom-0 p-4">
-          <Badge variant="outline" className="mb-1.5 border-highlight/60 bg-background/60 text-highlight">
+        <div className="absolute inset-x-0 bottom-0 p-3">
+          <Badge variant="outline" className="mb-1.5 border-highlight/60 bg-background/60 text-[10px] text-highlight">
             {anime.genre}
           </Badge>
-          <h3 className="font-display text-lg leading-tight">{anime.title}</h3>
+          <h3 className="line-clamp-2 font-display text-base leading-tight">{anime.title}</h3>
+          {anime.year && <p className="font-hud text-[10px] text-muted-foreground">{anime.year}</p>}
         </div>
-      </div>
+      </button>
 
-      <form onSubmit={handleSubmit} className="flex flex-1 flex-col gap-3 p-4">
-        <HotTakeFields
-          animeTitle={anime.title}
-          rating={rating}
-          tag={tag}
-          comment={comment}
-          onRating={setRating}
-          onTag={setTag}
-          onComment={setComment}
-        />
-
-        <div className="mt-auto flex items-center justify-between gap-2">
-          {saved ? (
-            <div className="flex min-w-0 items-center gap-1.5">
-              <Badge variant="outline" className={cn("truncate", TAG_STYLES[saved.tag])}>
-                {saved.tag}
-              </Badge>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7 shrink-0 text-muted-foreground hover:text-highlight"
-                onClick={() => onShare(anime.id)}
-                aria-label={`Gerar card de hot take de ${anime.title}`}
-                title="Gerar Card de Hot Take"
-              >
-                <ImageDown />
-              </Button>
-            </div>
-          ) : (
-            <span className="text-xs text-muted-foreground">Ainda sem opinião</span>
+      <div className="flex items-center justify-between gap-2 p-2.5">
+        {saved ? (
+          <Badge variant="outline" className={cn("min-w-0 truncate text-[10px]", TAG_STYLES[saved.tag])}>
+            {saved.tag}
+          </Badge>
+        ) : (
+          <span className="text-xs text-muted-foreground">Sem opinião</span>
+        )}
+        <div className="flex shrink-0 items-center gap-1">
+          {saved && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7 text-muted-foreground hover:text-highlight"
+              onClick={() => onShare(anime.id)}
+              aria-label={`Gerar card de hot take de ${anime.title}`}
+              title="Gerar Card de Hot Take"
+            >
+              <ImageDown />
+            </Button>
           )}
-          <Button
-            type="submit"
-            variant={saved && !dirty ? "neon" : "hot"}
-            size="sm"
-            disabled={!canSave || !dirty}
-          >
-            {saved && !dirty ? (
+          <Button type="button" variant={saved ? "neon" : "hot"} size="sm" className="h-7 px-2.5 text-xs" onClick={() => onOpen(anime)}>
+            {saved ? (
               <>
-                <Check /> Salvo
+                <Pencil /> Editar
               </>
             ) : (
               <>
-                <Flame /> {saved ? "Atualizar" : "Soltar o Take"}
+                <Flame /> Opinar
               </>
             )}
           </Button>
         </div>
-      </form>
+      </div>
     </article>
+  );
+}
+
+export function HotTakeCardSkeleton() {
+  return (
+    <div className="glass overflow-hidden rounded-2xl" aria-hidden>
+      <div className="skeleton-shimmer aspect-[3/4]" />
+      <div className="flex items-center justify-between p-2.5">
+        <div className="skeleton-shimmer h-4 w-20 rounded-full" />
+        <div className="skeleton-shimmer h-7 w-16 rounded-md" />
+      </div>
+    </div>
   );
 }
