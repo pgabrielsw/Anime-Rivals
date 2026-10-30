@@ -47,6 +47,10 @@ import { playClick, playLevelUp, playPop } from "@/lib/sfx";
 import { formatRankingText } from "@/lib/share";
 import { cn } from "@/lib/utils";
 import { RoundSetup } from "./RoundSetup";
+import { RoundSaveStatus, type SaveState } from "./RoundSaveStatus";
+import { useAuth } from "@/hooks/use-auth";
+import { cloudKeys, saveRanking } from "@/lib/cloud";
+import { PENDING_RANKING_KEY, buildRankingData } from "@/lib/cloud-records";
 
 function rankGlow(position: number, filled: boolean) {
   if (position === 1) return "glow-text-gold";
@@ -69,9 +73,31 @@ export function BlindRanking() {
   const [showResult, setShowResult] = useState(false);
   const [signature, setSignature] = useSignature();
   const roundRef = useRef(0);
+  const { user } = useAuth();
+  const [saveState, setSaveState] = useState<SaveState>("idle");
+
+  // Finished rounds go to the account's history; visitors keep the last one locally until they sign in.
+  const recordRound = async (final: Slots) => {
+    const data = buildRankingData(final, filter);
+    if (!data) return;
+    if (!user) {
+      window.localStorage.setItem(PENDING_RANKING_KEY, JSON.stringify(data));
+      setSaveState("guest");
+      return;
+    }
+    setSaveState("saving");
+    try {
+      await saveRanking(data);
+      setSaveState("saved");
+      void queryClient.invalidateQueries({ queryKey: cloudKeys.rankings(user.id) });
+    } catch {
+      setSaveState("error");
+    }
+  };
 
   const resetBoard = () => {
     roundRef.current += 1;
+    setSaveState("idle");
     setQueue(null);
     setSlots(createEmptySlots());
     setLastPlaced(null);
@@ -128,6 +154,7 @@ export function BlindRanking() {
     setLastPlaced(index);
     if (isRoundComplete(next)) {
       playLevelUp();
+      void recordRound(next);
       setTimeout(() => {
         setShowResult(true);
         void fireConfetti();
@@ -436,6 +463,8 @@ export function BlindRanking() {
               ) : null,
             )}
           </ol>
+
+          <RoundSaveStatus state={saveState} onRetry={() => void recordRound(slots)} />
 
           <SignatureInput value={signature} onChange={setSignature} />
 
