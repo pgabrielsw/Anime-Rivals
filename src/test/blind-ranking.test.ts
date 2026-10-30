@@ -8,7 +8,15 @@ import {
   isRoundComplete,
   placeAnime,
 } from "@/lib/blind-ranking";
-import { OPINION_TAGS, isValidRating, loadHotTakes } from "@/lib/hot-takes";
+import {
+  OPINION_TAGS,
+  isValidRating,
+  loadHotTakes,
+  sortAndFilterTakes,
+  type HotTake,
+} from "@/lib/hot-takes";
+import { parseMuted } from "@/lib/sfx";
+import { formatRankingText } from "@/lib/share";
 
 const [first0, second0] = ANIMES as [Anime, Anime];
 
@@ -73,5 +81,43 @@ describe("Hot takes", () => {
     });
     const takes = loadHotTakes({ getItem: () => raw });
     expect(Object.keys(takes)).toEqual(["jjk"]);
+  });
+});
+
+describe("Hot takes panel filters", () => {
+  const takes = [
+    { animeId: "aot", rating: 6, tag: "Superestimado", comment: "", updatedAt: 3 },
+    { animeId: "jjk", rating: 9, tag: "Obra-Prima", comment: "", updatedAt: 1 },
+    { animeId: "opm", rating: 2, tag: "Superestimado", comment: "", updatedAt: 2 },
+  ] as const satisfies readonly HotTake[];
+
+  it("'Maior Nota' puts the highest rating first", () => {
+    expect(sortAndFilterTakes([...takes], "highest").map((t) => t.rating)).toEqual([9, 6, 2]);
+  });
+
+  it("'Menor Nota' puts the lowest rating first", () => {
+    expect(sortAndFilterTakes([...takes], "lowest").map((t) => t.rating)).toEqual([2, 6, 9]);
+  });
+
+  it("filtering by 'Superestimado' shows only those takes", () => {
+    const ids = sortAndFilterTakes([...takes], "recent", "Superestimado").map((t) => t.animeId);
+    expect(ids).toEqual(["aot", "opm"]);
+  });
+});
+
+describe("Sharing", () => {
+  it("ranking text lists all 10 positions with the champion first and the signature", () => {
+    let slots = createEmptySlots();
+    ANIMES.slice(0, 10).forEach((a, i) => (slots = placeAnime(slots, i, a)));
+    const text = formatRankingText(slots, "Pablo");
+    expect(text).toContain(`👑 1º ${ANIMES[0]!.title}`);
+    expect(text).toContain(`10º ${ANIMES[9]!.title}`);
+    expect(text).toContain("— Pablo");
+  });
+
+  it("sound starts on unless the user muted it", () => {
+    expect(parseMuted(null)).toBe(false);
+    expect(parseMuted("1")).toBe(true);
+    expect(parseMuted("0")).toBe(false);
   });
 });
