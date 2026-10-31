@@ -38,6 +38,8 @@ function friendlyAuthError(message: string) {
   if (m.includes("email not confirmed"))
     return "Confirme seu email antes de entrar — veja sua caixa de entrada.";
   if (m.includes("already registered")) return "Esse email já tem conta. Tente entrar.";
+  if (m.includes("not allowed") || (m.includes("invalid") && m.includes("email")))
+    return "Esse email não parece válido. Use um endereço real que receba mensagens.";
   if (m.includes("password")) return "A senha precisa ter pelo menos 6 caracteres.";
   if (m.includes("rate")) return "Muitas tentativas. Espere um pouco e tente de novo.";
   return "Algo deu errado. Tente de novo.";
