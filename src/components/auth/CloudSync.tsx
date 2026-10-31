@@ -27,7 +27,7 @@ export function CloudSync() {
         try {
           const cloud = await queryClient.fetchQuery({
             queryKey: cloudKeys.hotTakes(user.id),
-            queryFn: fetchHotTakes,
+            queryFn: () => fetchHotTakes(user.id),
           });
           const fresh = takesToImport(local, cloud);
           await upsertHotTakes(fresh, { keepExisting: true });

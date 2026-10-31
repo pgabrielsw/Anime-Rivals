@@ -67,7 +67,7 @@ function SignedInProfile() {
   const takes = useHotTakes();
   const rankings = useQuery({
     queryKey: cloudKeys.rankings(user!.id),
-    queryFn: fetchRankings,
+    queryFn: () => fetchRankings(user!.id),
     staleTime: 60_000,
   });
 
@@ -294,7 +294,7 @@ function RankingHistoryItem({ ranking, userId }: { ranking: SavedRanking; userId
       list?.filter((r) => r.id !== ranking.id),
     );
     try {
-      await deleteRanking(ranking.id);
+      await deleteRanking(userId, ranking.id);
       toast("Ranking removido do histórico");
     } catch {
       queryClient.setQueryData(key, before);
