@@ -35,6 +35,45 @@ export type Database = {
         }
         Relationships: []
       }
+      hot_take_reactions: {
+        Row: {
+          created_at: string
+          hot_take_id: string
+          id: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          hot_take_id: string
+          id?: string
+          type: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          hot_take_id?: string
+          id?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hot_take_reactions_hot_take_id_fkey"
+            columns: ["hot_take_id"]
+            isOneToOne: false
+            referencedRelation: "hot_take_feed"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hot_take_reactions_hot_take_id_fkey"
+            columns: ["hot_take_id"]
+            isOneToOne: false
+            referencedRelation: "hot_takes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hot_takes: {
         Row: {
           anime_genre: string | null
@@ -106,7 +145,27 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      hot_take_feed: {
+        Row: {
+          agree_count: number | null
+          anime_genre: string | null
+          anime_id: string | null
+          anime_image: string | null
+          anime_title: string | null
+          anime_year: number | null
+          avatar_url: string | null
+          comment: string | null
+          created_at: string | null
+          disagree_count: number | null
+          id: string | null
+          rating: number | null
+          tag: string | null
+          updated_at: string | null
+          user_id: string | null
+          username: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       [_ in never]: never
