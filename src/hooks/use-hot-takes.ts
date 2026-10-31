@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useAuth } from "@/hooks/use-auth";
-import { cloudKeys, deleteHotTake, fetchHotTakes, upsertHotTakes } from "@/lib/cloud";
+import { cloudKeys, deleteHotTake, feedKeys, fetchHotTakes, upsertHotTakes } from "@/lib/cloud";
 import { loadHotTakes, saveHotTakes, type HotTake, type HotTakeMap } from "@/lib/hot-takes";
 
 /**
@@ -23,7 +23,7 @@ export function useHotTakes() {
 
   const cloud = useQuery({
     queryKey: user ? cloudKeys.hotTakes(user.id) : ["cloud", "hot-takes", "none"],
-    queryFn: fetchHotTakes,
+    queryFn: () => fetchHotTakes(user!.id),
     enabled: Boolean(user),
     staleTime: 60_000,
   });
@@ -45,6 +45,7 @@ export function useHotTakes() {
       queryClient.setQueryData<HotTakeMap>(key, update(before));
       try {
         await request();
+        void queryClient.invalidateQueries({ queryKey: feedKeys.all });
       } catch (err) {
         queryClient.setQueryData<HotTakeMap>(key, before);
         throw err;
@@ -84,7 +85,7 @@ export function useHotTakes() {
         return true;
       }
       try {
-        await writeCloud(drop, () => deleteHotTake(animeId));
+        await writeCloud(drop, () => deleteHotTake(user.id, animeId));
         return true;
       } catch {
         return false;

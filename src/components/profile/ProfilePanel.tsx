@@ -1,35 +1,28 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, ChevronDown, Crown, Flame, LogIn, Pencil, Trash2, Trophy, X } from "lucide-react";
+import { Check, Flame, Globe, LogIn, Pencil, Trophy, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { ApiError, NeonSpinner } from "@/components/ApiStatus";
 import { CoverImage } from "@/components/CoverImage";
 import { UserAvatar } from "@/components/auth/UserAvatar";
+import { RankingHistoryItem } from "@/components/profile/RankingHistoryItem";
 import { RatingSeal } from "@/components/hottakes/RatingSeal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { useAuth, useProfile } from "@/hooks/use-auth";
 import { useHotTakes } from "@/hooks/use-hot-takes";
-import { cloudKeys, deleteRanking, fetchRankings, updateUsername } from "@/lib/cloud";
+import { cloudKeys, deleteRanking, feedKeys, fetchRankings, updateUsername } from "@/lib/cloud";
 import type { SavedRanking } from "@/lib/cloud-records";
 import { TAG_STYLES } from "@/lib/hot-takes";
-import { RANKING_FILTERS } from "@/lib/jikan";
 import { cn } from "@/lib/utils";
 
 const dateFmt = new Intl.DateTimeFormat("pt-BR", {
   day: "2-digit",
   month: "short",
   year: "numeric",
-});
-const dateTimeFmt = new Intl.DateTimeFormat("pt-BR", {
-  day: "2-digit",
-  month: "short",
-  hour: "2-digit",
-  minute: "2-digit",
 });
 
 /** "Meu Perfil": the account's opinions and finished blind-ranking rounds. */
@@ -54,7 +47,7 @@ function SignedOutProfile() {
         </p>
         <Button asChild variant="hot" size="lg">
           <Link to="/auth">
-            <LogIn /> Entrar / Cadastrar
+            <LogIn /> Entrar com Google
           </Link>
         </Button>
       </div>
@@ -67,7 +60,7 @@ function SignedInProfile() {
   const takes = useHotTakes();
   const rankings = useQuery({
     queryKey: cloudKeys.rankings(user!.id),
-    queryFn: fetchRankings,
+    queryFn: () => fetchRankings(user!.id),
     staleTime: 60_000,
   });
 
@@ -94,6 +87,10 @@ function SignedInProfile() {
                 Membro desde {dateFmt.format(new Date(profile.createdAt))}
               </p>
             )}
+            <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Globe className="h-3.5 w-3.5 text-highlight" aria-hidden /> Suas opiniões e
+              rankings aparecem no Feed da Comunidade.
+            </p>
           </div>
           <dl className="grid grid-cols-3 gap-2 text-center">
             <Stat label="Opiniões" value={takes.ready ? String(takeList.length) : "…"} />
@@ -196,7 +193,7 @@ function SignedInProfile() {
           ) : (
             <ul className="space-y-2.5">
               {rankings.data.map((r) => (
-                <RankingHistoryItem key={r.id} ranking={r} userId={user!.id} />
+                <OwnRankingItem key={r.id} ranking={r} userId={user!.id} />
               ))}
             </ul>
           )}
@@ -282,10 +279,8 @@ function UsernameEditor({ userId, current }: { userId: string; current: string }
   );
 }
 
-function RankingHistoryItem({ ranking, userId }: { ranking: SavedRanking; userId: string }) {
+function OwnRankingItem({ ranking, userId }: { ranking: SavedRanking; userId: string }) {
   const queryClient = useQueryClient();
-  const [open, setOpen] = useState(false);
-  const champion = ranking.slots[0]!;
 
   const handleDelete = async () => {
     const key = cloudKeys.rankings(userId);
@@ -294,7 +289,8 @@ function RankingHistoryItem({ ranking, userId }: { ranking: SavedRanking; userId
       list?.filter((r) => r.id !== ranking.id),
     );
     try {
-      await deleteRanking(ranking.id);
+      await deleteRanking(userId, ranking.id);
+      void queryClient.invalidateQueries({ queryKey: feedKeys.publicRankings(userId) });
       toast("Ranking removido do histórico");
     } catch {
       queryClient.setQueryData(key, before);
@@ -302,69 +298,7 @@ function RankingHistoryItem({ ranking, userId }: { ranking: SavedRanking; userId
     }
   };
 
-  return (
-    <li className="glass animate-rise-in overflow-hidden rounded-xl">
-      <Collapsible open={open} onOpenChange={setOpen}>
-        <div className="flex items-center gap-3 p-2.5">
-          <CollapsibleTrigger className="flex min-w-0 flex-1 items-center gap-3 text-left">
-            <div className="relative shrink-0">
-              <CoverImage
-                src={champion.image}
-                alt=""
-                className="h-20 w-14 rounded-md ring-2 ring-gold"
-              />
-              <Crown className="absolute -right-1.5 -top-2 h-4 w-4 text-gold drop-shadow-[0_0_6px_var(--gold)]" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="font-hud text-[10px] uppercase tracking-widest text-gold">Campeão</p>
-              <p className="truncate font-bold">{champion.title}</p>
-              <p className="truncate text-xs text-muted-foreground">
-                {ranking.filter ? RANKING_FILTERS[ranking.filter].label : "Ranking às Cegas"} ·{" "}
-                {dateTimeFmt.format(new Date(ranking.createdAt))}
-              </p>
-            </div>
-            <ChevronDown
-              className={cn(
-                "h-4 w-4 shrink-0 text-muted-foreground transition-transform",
-                open && "rotate-180",
-              )}
-              aria-label={open ? "Esconder Top 10" : "Ver Top 10"}
-            />
-          </CollapsibleTrigger>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7 shrink-0 text-muted-foreground hover:bg-destructive/15 hover:text-destructive"
-            onClick={() => void handleDelete()}
-            aria-label={`Excluir ranking com ${champion.title} em 1º`}
-          >
-            <Trash2 />
-          </Button>
-        </div>
-        <CollapsibleContent>
-          <ol className="grid gap-1.5 border-t border-glass-border p-2.5 sm:grid-cols-2">
-            {ranking.slots.map((anime, i) => (
-              <li
-                key={`${anime.id}-${i}`}
-                className="flex items-center gap-2 rounded-lg bg-background/40 p-1.5"
-              >
-                <span
-                  className={cn(
-                    "w-7 text-center font-hud text-sm font-black",
-                    i === 0 ? "glow-text-gold" : i < 3 ? "glow-text-cyan" : "glow-text-purple",
-                  )}
-                >
-                  {(i + 1).toString().padStart(2, "0")}
-                </span>
-                <CoverImage src={anime.image} alt="" className="h-9 w-6 shrink-0 rounded" />
-                <span className="min-w-0 truncate text-sm">{anime.title}</span>
-              </li>
-            ))}
-          </ol>
-        </CollapsibleContent>
-      </Collapsible>
-    </li>
-  );
+  return <RankingHistoryItem ranking={ranking} onDelete={() => void handleDelete()} />;
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
