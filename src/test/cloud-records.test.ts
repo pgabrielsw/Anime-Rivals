@@ -13,8 +13,21 @@ import {
 } from "@/lib/cloud-records";
 import type { HotTake } from "@/lib/hot-takes";
 
-const anime: Anime = { id: "mal-1", title: "Cowboy Bebop", image: "https://cdn/1.jpg", genre: "Ação", year: 1998 };
-const take: HotTake = { animeId: anime.id, anime, rating: 9, tag: "Obra-Prima", comment: " Jazz ", updatedAt: 1 };
+const anime: Anime = {
+  id: "mal-1",
+  title: "Cowboy Bebop",
+  image: "https://cdn/1.jpg",
+  genre: "Ação",
+  year: 1998,
+};
+const take: HotTake = {
+  animeId: anime.id,
+  anime,
+  rating: 9,
+  tag: "Obra-Prima",
+  comment: " Jazz ",
+  updatedAt: 1,
+};
 
 function fullSlots() {
   let slots = createEmptySlots();
@@ -49,7 +62,9 @@ describe("Hot takes in the cloud", () => {
 
   it("after sign-in, only browser opinions missing from the account are uploaded", () => {
     const other = { ...take, animeId: "mal-2", anime: { ...anime, id: "mal-2" } };
-    const ids = takesToImport({ "mal-1": take, "mal-2": other }, { "mal-1": take }).map((t) => t.animeId);
+    const ids = takesToImport({ "mal-1": take, "mal-2": other }, { "mal-1": take }).map(
+      (t) => t.animeId,
+    );
     expect(ids).toEqual(["mal-2"]);
   });
 });
@@ -76,7 +91,9 @@ describe("Blind ranking history", () => {
 
   it("keeps a visitor's finished round until sign-in", () => {
     const data = buildRankingData(fullSlots(), "top");
-    const storage = { getItem: (k: string) => (k === PENDING_RANKING_KEY ? JSON.stringify(data) : null) };
+    const storage = {
+      getItem: (k: string) => (k === PENDING_RANKING_KEY ? JSON.stringify(data) : null),
+    };
     expect(readPendingRanking(storage)?.slots).toHaveLength(10);
     expect(readPendingRanking({ getItem: () => "{bad" })).toBeNull();
   });

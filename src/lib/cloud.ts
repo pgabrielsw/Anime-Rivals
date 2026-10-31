@@ -60,12 +60,10 @@ export async function upsertHotTakes(
   { keepExisting = false } = {},
 ) {
   if (takes.length === 0) return;
-  const { error } = await supabase
-    .from("hot_takes")
-    .upsert(takes.map(takeToRow), {
-      onConflict: "user_id,anime_id",
-      ignoreDuplicates: keepExisting,
-    });
+  const { error } = await supabase.from("hot_takes").upsert(takes.map(takeToRow), {
+    onConflict: "user_id,anime_id",
+    ignoreDuplicates: keepExisting,
+  });
   if (error) fail(error, "Não deu para salvar a opinião");
 }
 
