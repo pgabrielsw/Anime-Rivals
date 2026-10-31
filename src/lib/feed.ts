@@ -94,7 +94,8 @@ export const ANONYMOUS_NAME = "Otaku misterioso";
 
 export function rowToFeedItem(row: FeedRow): FeedItem | null {
   if (!row.id || !row.user_id || !row.anime_id || !row.anime_title) return null;
-  if (!isValidRating(row.rating) || !isValidTag(row.tag)) return null;
+  if (row.rating === null || !isValidRating(row.rating)) return null;
+  if (row.tag === null || !isValidTag(row.tag)) return null;
   return {
     id: row.id,
     userId: row.user_id,
