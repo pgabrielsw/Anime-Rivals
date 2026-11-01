@@ -179,6 +179,9 @@ export async function setReaction(userId: string, hotTakeId: string, type: React
           .eq("hot_take_id", hotTakeId)
       : await supabase
           .from("hot_take_reactions")
-          .upsert({ user_id: userId, hot_take_id: hotTakeId, type }, { onConflict: "hot_take_id,user_id" });
+          .upsert(
+            { user_id: userId, hot_take_id: hotTakeId, type },
+            { onConflict: "hot_take_id,user_id" },
+          );
   if (error) fail(error, "Não deu para registrar sua reação");
 }

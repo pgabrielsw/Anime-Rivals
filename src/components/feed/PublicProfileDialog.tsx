@@ -92,10 +92,16 @@ function ProfileBody({ target }: { target: ProfileTarget }) {
 
       <Tabs defaultValue="opinioes">
         <TabsList className="glass grid h-auto w-full grid-cols-2 rounded-xl p-1">
-          <TabsTrigger value="opinioes" className="gap-1.5 font-hud text-[10px] uppercase sm:text-xs">
+          <TabsTrigger
+            value="opinioes"
+            className="gap-1.5 font-hud text-[10px] uppercase sm:text-xs"
+          >
             <Flame className="h-4 w-4" /> Opiniões
           </TabsTrigger>
-          <TabsTrigger value="rankings" className="gap-1.5 font-hud text-[10px] uppercase sm:text-xs">
+          <TabsTrigger
+            value="rankings"
+            className="gap-1.5 font-hud text-[10px] uppercase sm:text-xs"
+          >
             <Trophy className="h-4 w-4" /> Rankings
           </TabsTrigger>
         </TabsList>

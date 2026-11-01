@@ -40,7 +40,11 @@ function useFeedLiveUpdates() {
     };
     const channel = supabase
       .channel(`feed-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "hot_take_reactions" }, refresh)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "hot_take_reactions" },
+        refresh,
+      )
       .on("postgres_changes", { event: "*", schema: "public", table: "hot_takes" }, refresh)
       .subscribe((status) => setLive(status === "SUBSCRIBED"));
     return () => {
@@ -109,14 +113,20 @@ export function CommunityFeed() {
             <span
               className={cn(
                 "inline-block h-2 w-2 rounded-full",
-                live ? "animate-pulse bg-tag-acclaim shadow-[0_0_8px_var(--tag-acclaim)]" : "bg-muted",
+                live
+                  ? "animate-pulse bg-tag-acclaim shadow-[0_0_8px_var(--tag-acclaim)]"
+                  : "bg-muted",
               )}
               aria-hidden
             />
             {live ? "Ao vivo" : "Conectando…"} · as opiniões mais quentes de todo mundo.
           </p>
         </div>
-        <div className="glass grid grid-cols-3 gap-1 rounded-xl p-1" role="group" aria-label="Ordenar feed">
+        <div
+          className="glass grid grid-cols-3 gap-1 rounded-xl p-1"
+          role="group"
+          aria-label="Ordenar feed"
+        >
           {(Object.keys(FEED_SORTS) as FeedSort[]).map((key) => {
             const Icon = SORT_ICONS[key];
             const active = key === sort;
