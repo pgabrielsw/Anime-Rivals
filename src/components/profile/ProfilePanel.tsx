@@ -88,8 +88,8 @@ function SignedInProfile() {
               </p>
             )}
             <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Globe className="h-3.5 w-3.5 text-highlight" aria-hidden /> Suas opiniões e
-              rankings aparecem no Feed da Comunidade.
+              <Globe className="h-3.5 w-3.5 text-highlight" aria-hidden /> Suas opiniões e rankings
+              aparecem no Feed da Comunidade.
             </p>
           </div>
           <dl className="grid grid-cols-3 gap-2 text-center">

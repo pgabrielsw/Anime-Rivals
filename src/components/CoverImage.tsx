@@ -20,7 +20,7 @@ export function CoverImage(props: Props) {
 
 function CoverInner({ src, alt, className, imgClassName, lazy }: Props) {
   const ref = useRef<HTMLImageElement>(null);
-  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  const [state, setState] = useState<"loading" | "ready" | "error">(src ? "loading" : "error");
 
   // Already-cached images can finish before React attaches onLoad.
   useEffect(() => {
