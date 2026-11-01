@@ -1,30 +1,36 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { EyeOff, Flame, UserRound } from "lucide-react";
+import { EyeOff, Flame, UserRound, Users } from "lucide-react";
 
 import { AuthMenu } from "@/components/auth/AuthMenu";
 import { ProfilePanel } from "@/components/profile/ProfilePanel";
 
 import { BlindRanking } from "@/components/blind/BlindRanking";
+import { CommunityFeed } from "@/components/feed/CommunityFeed";
 import { HotTakes } from "@/components/hottakes/HotTakes";
 import { RateLimitNotice } from "@/components/ApiStatus";
 import { SoundToggle } from "@/components/SoundToggle";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DEFAULT_FEED_SORT, isFeedSort, type FeedSort } from "@/lib/feed";
 
-const TABS = ["ranking", "opinioes", "perfil"] as const;
+const TABS = ["ranking", "opinioes", "feed", "perfil"] as const;
 type Tab = (typeof TABS)[number];
 
 export const Route = createFileRoute("/")({
-  validateSearch: (search: Record<string, unknown>): { tab?: Tab } =>
-    TABS.includes(search["tab"] as Tab) && search["tab"] !== "ranking"
-      ? { tab: search["tab"] as Tab }
-      : {},
+  validateSearch: (search: Record<string, unknown>): { tab?: Tab; ordem?: FeedSort } => {
+    const out: { tab?: Tab; ordem?: FeedSort } = {};
+    const tab = search["tab"];
+    if (TABS.includes(tab as Tab) && tab !== "ranking") out.tab = tab as Tab;
+    const ordem = search["ordem"];
+    if (isFeedSort(ordem) && ordem !== DEFAULT_FEED_SORT) out.ordem = ordem;
+    return out;
+  },
   head: () => ({
     meta: [
       { title: "Anime Rivals — Ranking às Cegas e Opiniões Polêmicas" },
       {
         name: "description",
         content:
-          "Monte seu Top 10 às cegas com animes reais do MyAnimeList e solte suas opiniões mais polêmicas com nota e tag.",
+          "Monte seu Top 10 às cegas, solte suas opiniões mais polêmicas e veja se a comunidade concorda ou discorda.",
       },
       { property: "og:title", content: "Anime Rivals" },
       {
@@ -88,6 +94,9 @@ function Index() {
             <TabsTrigger value="opinioes" className={TRIGGER}>
               <Flame className="h-4 w-4 shrink-0" /> Opiniões Polêmicas
             </TabsTrigger>
+            <TabsTrigger value="feed" className={TRIGGER}>
+              <Users className="h-4 w-4 shrink-0" /> Feed da Comunidade
+            </TabsTrigger>
             <TabsTrigger value="perfil" className={TRIGGER}>
               <UserRound className="h-4 w-4 shrink-0" /> Meu Perfil
             </TabsTrigger>
@@ -108,6 +117,12 @@ function Index() {
             <HotTakes />
           </TabsContent>
           <TabsContent
+            value="feed"
+            className="animate-in fade-in-0 slide-in-from-bottom-2 duration-300"
+          >
+            <CommunityFeed />
+          </TabsContent>
+          <TabsContent
             value="perfil"
             className="animate-in fade-in-0 slide-in-from-bottom-2 duration-300"
           >
@@ -120,7 +135,7 @@ function Index() {
         <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>
             <span className="font-display uppercase text-foreground">Anime Rivals</span> · entre na
-            sua conta para guardar opiniões e rankings na nuvem.
+            sua conta Google para publicar no feed e reagir às opiniões.
           </p>
           <p>
             Dados do{" "}
