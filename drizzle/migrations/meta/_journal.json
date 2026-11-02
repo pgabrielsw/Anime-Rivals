@@ -22,6 +22,13 @@
       "when": 1793581664827,
       "tag": "0002_blind_ranking_champions",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1793633396138,
+      "tag": "0003_owner_only_reads_public_feed_views",
+      "breakpoints": true
     }
   ]
 }
