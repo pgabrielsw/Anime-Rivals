@@ -201,7 +201,10 @@ export async function fetchAchievementStats(userId: string): Promise<Achievement
       .select("agree_count, disagree_count")
       .eq("user_id", userId)
       .limit(5000),
-    supabase.from("blind_rankings").select("id", { count: "exact", head: true }).eq("user_id", userId),
+    supabase
+      .from("blind_rankings")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId),
   ]);
   if (takes.error) fail(takes.error, "Não deu para carregar suas conquistas");
   if (rankings.error) fail(rankings.error, "Não deu para carregar suas conquistas");

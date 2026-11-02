@@ -18,10 +18,7 @@ export type AchievementStats = {
 export const CONTROVERSIAL_DISAGREE_OVER = 5;
 
 export type AchievementId =
-  | "primeiro-duelo"
-  | "polemico-de-elite"
-  | "critico-de-respeito"
-  | "voz-da-razao";
+  "primeiro-duelo" | "polemico-de-elite" | "critico-de-respeito" | "voz-da-razao";
 
 type Definition = {
   id: AchievementId;

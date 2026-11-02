@@ -67,7 +67,10 @@ export function AchievementsSection({ userId }: { userId: string }) {
                       <p className="mt-1 text-xs text-muted-foreground">{a.description}</p>
                     </div>
                     {!a.unlocked && (
-                      <Lock className="h-4 w-4 shrink-0 text-muted-foreground" aria-label="Bloqueada" />
+                      <Lock
+                        className="h-4 w-4 shrink-0 text-muted-foreground"
+                        aria-label="Bloqueada"
+                      />
                     )}
                   </div>
                   <div className="mt-auto">
