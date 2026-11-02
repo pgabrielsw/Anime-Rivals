@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { ApiError, NeonSpinner } from "@/components/ApiStatus";
 import { CoverImage } from "@/components/CoverImage";
 import { UserAvatar } from "@/components/auth/UserAvatar";
+import { AchievementsSection } from "@/components/profile/AchievementsSection";
 import { RankingHistoryItem } from "@/components/profile/RankingHistoryItem";
 import { RatingSeal } from "@/components/hottakes/RatingSeal";
 import { Badge } from "@/components/ui/badge";
@@ -99,6 +100,8 @@ function SignedInProfile() {
           </dl>
         </div>
       </section>
+
+      <AchievementsSection userId={user!.id} />
 
       <div className="grid gap-8 lg:grid-cols-2">
         <section aria-labelledby="profile-takes">
@@ -291,6 +294,8 @@ function OwnRankingItem({ ranking, userId }: { ranking: SavedRanking; userId: st
     try {
       await deleteRanking(userId, ranking.id);
       void queryClient.invalidateQueries({ queryKey: feedKeys.publicRankings(userId) });
+      void queryClient.invalidateQueries({ queryKey: feedKeys.achievements(userId) });
+      void queryClient.invalidateQueries({ queryKey: feedKeys.champion });
       toast("Ranking removido do histórico");
     } catch {
       queryClient.setQueryData(key, before);

@@ -21,6 +21,7 @@ import {
 } from "@/lib/feed";
 import { cn } from "@/lib/utils";
 import { FeedCard, FeedCardSkeleton } from "./FeedCard";
+import { FeedHighlights } from "./FeedHighlights";
 import { PublicProfileDialog, type ProfileTarget } from "./PublicProfileDialog";
 
 const indexRoute = getRouteApi("/");
@@ -149,6 +150,12 @@ export function CommunityFeed() {
           })}
         </div>
       </div>
+
+      <FeedHighlights
+        onOpenProfile={(item) =>
+          setProfile({ id: item.userId, name: item.username, avatarUrl: item.avatarUrl })
+        }
+      />
 
       {ready && !user && (
         <GuestBanner
