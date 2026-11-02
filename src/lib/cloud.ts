@@ -15,6 +15,8 @@ import {
   type FeedSort,
   type ReactionType,
 } from "@/lib/feed";
+import { statsFromTakes, type AchievementStats } from "@/lib/achievements";
+import { pickChampion, pickMostControversial, WEEK_MS, type Champion } from "@/lib/highlights";
 
 /**
  * Browser reads/writes. Opinions, rankings and profiles are publicly readable
@@ -38,6 +40,9 @@ export const feedKeys = {
   user: (userId: string) => ["feed", "user", userId] as const,
   publicProfile: (userId: string) => ["feed", "profile", userId] as const,
   publicRankings: (userId: string) => ["feed", "rankings", userId] as const,
+  achievements: (userId: string) => ["feed", "achievements", userId] as const,
+  weeklyHotTake: ["feed", "highlights", "week"] as const,
+  champion: ["feed", "highlights", "champion"] as const,
 };
 
 function fail(error: { message: string } | null, what: string): never {
@@ -184,4 +189,58 @@ export async function setReaction(userId: string, hotTakeId: string, type: React
             { onConflict: "hot_take_id,user_id" },
           );
   if (error) fail(error, "Não deu para registrar sua reação");
+}
+
+/* ---------- Achievements & highlights ---------- */
+
+/** Numbers behind the profile achievements of one user. */
+export async function fetchAchievementStats(userId: string): Promise<AchievementStats> {
+  const [takes, rankings] = await Promise.all([
+    supabase
+      .from("hot_take_feed")
+      .select("agree_count, disagree_count")
+      .eq("user_id", userId)
+      .limit(5000),
+    supabase.from("blind_rankings").select("id", { count: "exact", head: true }).eq("user_id", userId),
+  ]);
+  if (takes.error) fail(takes.error, "Não deu para carregar suas conquistas");
+  if (rankings.error) fail(rankings.error, "Não deu para carregar suas conquistas");
+  return statsFromTakes(
+    (takes.data ?? []).map((r) => ({ agree: r.agree_count ?? 0, disagree: r.disagree_count ?? 0 })),
+    rankings.count ?? 0,
+  );
+}
+
+/** The opinion published in the last 7 days with the most "Discordo" votes. */
+export async function fetchWeeklyHotTake(now = Date.now()): Promise<FeedItem | null> {
+  const { data, error } = await supabase
+    .from("hot_take_feed")
+    .select(FEED_COLUMNS)
+    .gte("created_at", new Date(now - WEEK_MS).toISOString())
+    .gt("disagree_count", 0)
+    .order("disagree_count", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(25);
+  if (error) fail(error, "Não deu para carregar o destaque da semana");
+  const items: FeedItem[] = [];
+  for (const row of data ?? []) {
+    const item = rowToFeedItem(row);
+    if (item) items.push(item);
+  }
+  return pickMostControversial(items, now);
+}
+
+/** The anime placed in slot #1 most often across everyone's rankings. */
+export async function fetchChampion(): Promise<Champion | null> {
+  const { data, error } = await supabase
+    .from("blind_ranking_champions")
+    .select(
+      "anime_id, anime_title, anime_image, anime_genre, first_place_count, player_count, last_crowned_at",
+    )
+    .order("first_place_count", { ascending: false })
+    .order("player_count", { ascending: false })
+    .order("last_crowned_at", { ascending: false })
+    .limit(5);
+  if (error) fail(error, "Não deu para carregar o campeão");
+  return pickChampion(data ?? []);
 }
