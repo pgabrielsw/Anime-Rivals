@@ -16,7 +16,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { feedKeys, fetchFeed, fetchProfile, fetchRankings } from "@/lib/cloud";
+import { feedKeys, fetchFeed, fetchPublicProfile, fetchPublicRankings } from "@/lib/cloud";
 import { ANONYMOUS_NAME } from "@/lib/feed";
 import { TAG_STYLES } from "@/lib/hot-takes";
 import { cn } from "@/lib/utils";
@@ -45,7 +45,7 @@ export function PublicProfileDialog({
 function ProfileBody({ target }: { target: ProfileTarget }) {
   const profile = useQuery({
     queryKey: feedKeys.publicProfile(target.id),
-    queryFn: () => fetchProfile(target.id),
+    queryFn: () => fetchPublicProfile(target.id),
     staleTime: 60_000,
   });
   const takes = useQuery({
@@ -55,7 +55,7 @@ function ProfileBody({ target }: { target: ProfileTarget }) {
   });
   const rankings = useQuery({
     queryKey: feedKeys.publicRankings(target.id),
-    queryFn: () => fetchRankings(target.id),
+    queryFn: () => fetchPublicRankings(target.id),
     staleTime: 60_000,
   });
 

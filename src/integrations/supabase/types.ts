@@ -62,13 +62,6 @@ export type Database = {
             foreignKeyName: "hot_take_reactions_hot_take_id_fkey"
             columns: ["hot_take_id"]
             isOneToOne: false
-            referencedRelation: "hot_take_feed"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "hot_take_reactions_hot_take_id_fkey"
-            columns: ["hot_take_id"]
-            isOneToOne: false
             referencedRelation: "hot_takes"
             referencedColumns: ["id"]
           },
@@ -178,9 +171,77 @@ export type Database = {
         }
         Relationships: []
       }
+      public_blind_rankings: {
+        Row: {
+          created_at: string | null
+          id: string | null
+          ranking_data: Json | null
+          user_id: string | null
+        }
+        Relationships: []
+      }
+      public_profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string | null
+          user_id: string | null
+          username: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
-      [_ in never]: never
+      champion_rows: {
+        Args: never
+        Returns: {
+          anime_genre: string
+          anime_id: string
+          anime_image: string
+          anime_title: string
+          first_place_count: number
+          last_crowned_at: string
+          player_count: number
+        }[]
+      }
+      feed_rows: {
+        Args: never
+        Returns: {
+          agree_count: number
+          anime_genre: string
+          anime_id: string
+          anime_image: string
+          anime_title: string
+          anime_year: number
+          avatar_url: string
+          comment: string
+          created_at: string
+          disagree_count: number
+          id: string
+          rating: number
+          tag: string
+          updated_at: string
+          user_id: string
+          username: string
+        }[]
+      }
+      public_profile_rows: {
+        Args: never
+        Returns: {
+          avatar_url: string
+          created_at: string
+          user_id: string
+          username: string
+        }[]
+      }
+      public_ranking_rows: {
+        Args: never
+        Returns: {
+          created_at: string
+          id: string
+          ranking_data: Json
+          user_id: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

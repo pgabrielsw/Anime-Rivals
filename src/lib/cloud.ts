@@ -100,6 +100,19 @@ export async function deleteHotTake(userId: string, animeId: string) {
   if (error) fail(error, "Não deu para excluir a opinião");
 }
 
+function toSavedRankings(
+  rows: { id: string | null; ranking_data: unknown; created_at: string | null }[],
+): SavedRanking[] {
+  const out: SavedRanking[] = [];
+  for (const row of rows) {
+    if (!row.id || !row.created_at) continue;
+    const parsed = parseRankingData(row.ranking_data);
+    if (parsed) out.push({ id: row.id, createdAt: Date.parse(row.created_at), ...parsed });
+  }
+  return out;
+}
+
+/** The signed-in user's own ranking history (owner-only table). */
 export async function fetchRankings(userId: string): Promise<SavedRanking[]> {
   const { data, error } = await supabase
     .from("blind_rankings")
@@ -108,12 +121,32 @@ export async function fetchRankings(userId: string): Promise<SavedRanking[]> {
     .order("created_at", { ascending: false })
     .limit(100);
   if (error) fail(error, "Não deu para carregar o histórico");
-  const out: SavedRanking[] = [];
-  for (const row of data ?? []) {
-    const parsed = parseRankingData(row.ranking_data);
-    if (parsed) out.push({ id: row.id, createdAt: Date.parse(row.created_at), ...parsed });
-  }
-  return out;
+  return toSavedRankings(data ?? []);
+}
+
+/** Anyone's finished rankings, through the public read-only view. */
+export async function fetchPublicRankings(userId: string): Promise<SavedRanking[]> {
+  const { data, error } = await supabase
+    .from("public_blind_rankings")
+    .select("id, ranking_data, created_at")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (error) fail(error, "Não deu para carregar o histórico");
+  return toSavedRankings(data ?? []);
+}
+
+/** Name/avatar of someone who has published something (public view). */
+export async function fetchPublicProfile(userId: string): Promise<Profile | null> {
+  const { data, error } = await supabase
+    .from("public_profiles")
+    .select("username, avatar_url, created_at")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) fail(error, "Não deu para carregar o perfil");
+  return data?.created_at
+    ? { username: data.username, avatarUrl: data.avatar_url, createdAt: data.created_at }
+    : null;
 }
 
 export async function saveRanking(data: RankingData) {

@@ -9,7 +9,6 @@ import { GuestBanner } from "@/components/auth/GuestBanner";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { useReactions } from "@/hooks/use-reactions";
-import { supabase } from "@/integrations/supabase/client";
 import { feedKeys, fetchFeed } from "@/lib/cloud";
 import {
   DEFAULT_FEED_SORT,
@@ -28,29 +27,29 @@ const indexRoute = getRouteApi("/");
 
 const SORT_ICONS = { recentes: Clock, polemicos: Swords, aclamados: Crown } as const;
 
-/** Re-fetch feed lists shortly after anyone reacts or posts (live counts). */
+const FEED_REFRESH_MS = 15_000;
+
+/**
+ * Re-fetch feed lists every few seconds while the page is visible, and right
+ * away when the visitor comes back to it. Opinions and votes are owner-only in
+ * the tables, so row change events would not reach other people.
+ */
 function useFeedLiveUpdates() {
   const queryClient = useQueryClient();
   const [live, setLive] = useState(false);
 
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | undefined;
     const refresh = () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => void queryClient.invalidateQueries({ queryKey: feedKeys.all }), 400);
+      if (document.visibilityState === "visible") {
+        void queryClient.invalidateQueries({ queryKey: feedKeys.all });
+      }
     };
-    const channel = supabase
-      .channel(`feed-${Math.random().toString(36).slice(2)}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "hot_take_reactions" },
-        refresh,
-      )
-      .on("postgres_changes", { event: "*", schema: "public", table: "hot_takes" }, refresh)
-      .subscribe((status) => setLive(status === "SUBSCRIBED"));
+    const timer = setInterval(refresh, FEED_REFRESH_MS);
+    document.addEventListener("visibilitychange", refresh);
+    setLive(true);
     return () => {
-      clearTimeout(timer);
-      void supabase.removeChannel(channel);
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
     };
   }, [queryClient]);
 
