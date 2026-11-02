@@ -15,6 +15,13 @@
       "when": 1793409510817,
       "tag": "0001_community_feed_reactions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793581664827,
+      "tag": "0002_blind_ranking_champions",
+      "breakpoints": true
     }
   ]
 }

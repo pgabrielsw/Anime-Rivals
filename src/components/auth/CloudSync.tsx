@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { useAuth } from "@/hooks/use-auth";
-import { cloudKeys, fetchHotTakes, saveRanking, upsertHotTakes } from "@/lib/cloud";
+import { cloudKeys, feedKeys, fetchHotTakes, saveRanking, upsertHotTakes } from "@/lib/cloud";
 import { PENDING_RANKING_KEY, readPendingRanking, takesToImport } from "@/lib/cloud-records";
 import { STORAGE_KEY, loadHotTakes } from "@/lib/hot-takes";
 
@@ -54,6 +54,8 @@ export function CloudSync() {
           await saveRanking(pending);
           storage.removeItem(PENDING_RANKING_KEY);
           await queryClient.invalidateQueries({ queryKey: cloudKeys.rankings(user.id) });
+          void queryClient.invalidateQueries({ queryKey: feedKeys.achievements(user.id) });
+          void queryClient.invalidateQueries({ queryKey: feedKeys.champion });
           toast.success("Seu último ranking foi salvo no histórico 🏆");
         } catch (err) {
           console.error(err);

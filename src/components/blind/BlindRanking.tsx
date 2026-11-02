@@ -49,7 +49,7 @@ import { cn } from "@/lib/utils";
 import { RoundSetup } from "./RoundSetup";
 import { RoundSaveStatus, type SaveState } from "./RoundSaveStatus";
 import { useAuth } from "@/hooks/use-auth";
-import { cloudKeys, saveRanking } from "@/lib/cloud";
+import { cloudKeys, feedKeys, saveRanking } from "@/lib/cloud";
 import { PENDING_RANKING_KEY, buildRankingData } from "@/lib/cloud-records";
 
 function rankGlow(position: number, filled: boolean) {
@@ -90,6 +90,8 @@ export function BlindRanking() {
       await saveRanking(data);
       setSaveState("saved");
       void queryClient.invalidateQueries({ queryKey: cloudKeys.rankings(user.id) });
+      void queryClient.invalidateQueries({ queryKey: feedKeys.achievements(user.id) });
+      void queryClient.invalidateQueries({ queryKey: feedKeys.champion });
     } catch {
       setSaveState("error");
     }

@@ -48,6 +48,14 @@ export function useReactions() {
       setPending(item.id);
       try {
         await setReaction(user.id, item.id, next);
+        toast.success(
+          next === "agree"
+            ? "Voto computado: 👍 Concordo"
+            : next === "disagree"
+              ? "Voto computado: 👎 Discordo"
+              : "Voto removido",
+          { id: "reaction", description: item.anime.title, duration: 2000 },
+        );
       } catch {
         for (const [listKey, data] of lists) queryClient.setQueryData(listKey, data);
         queryClient.setQueryData<ReactionMap>(key, before);
