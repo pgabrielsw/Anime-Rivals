@@ -145,6 +145,18 @@ export type Database = {
       }
     }
     Views: {
+      blind_ranking_champions: {
+        Row: {
+          anime_genre: string | null
+          anime_id: string | null
+          anime_image: string | null
+          anime_title: string | null
+          first_place_count: number | null
+          last_crowned_at: string | null
+          player_count: number | null
+        }
+        Relationships: []
+      }
       hot_take_feed: {
         Row: {
           agree_count: number | null
