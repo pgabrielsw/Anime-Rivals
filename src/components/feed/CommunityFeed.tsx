@@ -9,7 +9,6 @@ import { GuestBanner } from "@/components/auth/GuestBanner";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { useReactions } from "@/hooks/use-reactions";
-import { supabase } from "@/integrations/supabase/client";
 import { feedKeys, fetchFeed } from "@/lib/cloud";
 import {
   DEFAULT_FEED_SORT,

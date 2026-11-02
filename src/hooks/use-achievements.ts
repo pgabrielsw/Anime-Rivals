@@ -6,7 +6,7 @@ import { feedKeys, fetchAchievementStats } from "@/lib/cloud";
 
 /**
  * Achievement progress of one user. Lives under `feedKeys.all`, so the feed's
- * live channel and every opinion save refresh it. `poll` re-checks periodically
+ * refresh timer and every opinion save refresh it. `poll` re-checks periodically
  * (votes from other people arrive even when the feed is closed).
  */
 export function useAchievements(userId: string | null, { poll = false } = {}) {
