@@ -135,7 +135,7 @@ function Index() {
         <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>
             <span className="font-display uppercase text-foreground">Anime Rivals</span> · entre na
-            sua conta Google para publicar no feed e reagir às opiniões.
+            sua conta com e-mail e senha para publicar no feed e reagir às opiniões.
           </p>
           <p>
             Dados do{" "}

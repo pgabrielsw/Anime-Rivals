@@ -48,7 +48,7 @@ function SignedOutProfile() {
         </p>
         <Button asChild variant="hot" size="lg">
           <Link to="/auth">
-            <LogIn /> Entrar com Google
+            <LogIn /> Entrar ou criar conta
           </Link>
         </Button>
       </div>

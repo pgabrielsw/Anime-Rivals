@@ -90,7 +90,7 @@ export function CommunityFeed() {
   const handleReact = (item: FeedItem, type: ReactionType) => {
     if (!user) {
       toast("Entre para reagir às opiniões", {
-        description: "Use sua conta Google — leva dois segundos.",
+        description: "Entre com seu e-mail e senha — leva dois segundos.",
         action: { label: "Entrar", onClick: () => void navigate({ to: "/auth" }) },
       });
       return;
@@ -159,7 +159,7 @@ export function CommunityFeed() {
       {ready && !user && (
         <GuestBanner
           title="Entre na conversa"
-          message="Entre com sua conta Google para reagir e publicar suas opiniões aqui no feed."
+          message="Entre com seu e-mail e senha para reagir e publicar suas opiniões aqui no feed."
         />
       )}
 
