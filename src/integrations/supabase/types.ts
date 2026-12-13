@@ -18,19 +18,20 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          ranking_data: Json
+          ranking_data: NonNullable<Json>
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
-          ranking_data: Json
+          ranking_data: NonNullable<Json>
           user_id?: string
         }
         Update: {
           created_at?: string
           id?: string
-          ranking_data?: Json
+          ranking_data?: NonNullable<Json>
           user_id?: string
         }
         Relationships: []
@@ -43,6 +44,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           hot_take_id: string
@@ -82,6 +84,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           anime_genre?: string | null
           anime_id: string
@@ -120,6 +123,7 @@ export type Database = {
           user_id: string
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -148,6 +152,7 @@ export type Database = {
           last_crowned_at: string | null
           player_count: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       hot_take_feed: {
@@ -169,6 +174,7 @@ export type Database = {
           user_id: string | null
           username: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       public_blind_rankings: {
@@ -178,6 +184,7 @@ export type Database = {
           ranking_data: Json | null
           user_id: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       public_profiles: {
@@ -187,12 +194,13 @@ export type Database = {
           user_id: string | null
           username: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
     Functions: {
       champion_rows: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           anime_genre: string
           anime_id: string
@@ -204,7 +212,7 @@ export type Database = {
         }[]
       }
       feed_rows: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           agree_count: number
           anime_genre: string
@@ -225,7 +233,7 @@ export type Database = {
         }[]
       }
       public_profile_rows: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           avatar_url: string
           created_at: string
@@ -234,7 +242,7 @@ export type Database = {
         }[]
       }
       public_ranking_rows: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           id: string
