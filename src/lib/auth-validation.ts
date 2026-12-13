@@ -9,7 +9,7 @@ export type AuthCredentials = {
   confirmPassword?: string;
 };
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Client-side checks mirrored by Supabase Auth; returns the field to highlight. */
 export function validateAuth({

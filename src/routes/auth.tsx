@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
+import { requestPasswordReset } from "@/lib/auth-email.functions";
 import {
   validateAuth,
   type AuthField,
@@ -138,12 +139,13 @@ function AuthPage() {
         return;
       }
 
-      const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
-        redirectTo: `${window.location.origin}/reset-password`,
-      });
-      if (error) {
-        setFeedback({ kind: "error", text: authErrorMessage(error) });
-        return;
+      // O envio NÃO usa resetPasswordForEmail: no Lovable Cloud (plano
+      // gratuito) o SMTP padrão do Auth só entrega para endereços da equipe.
+      // A server function gera o link com generateLink e entrega via Resend.
+      try {
+        await requestPasswordReset({ data: { email: cleanEmail } });
+      } catch (resetError) {
+        console.error("[auth] falha ao solicitar recuperação de senha:", resetError);
       }
       setFeedback({
         kind: "success",
