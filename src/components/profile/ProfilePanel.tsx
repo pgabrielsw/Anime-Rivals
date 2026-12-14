@@ -43,8 +43,8 @@ function SignedOutProfile() {
           Seu <span className="text-neon">perfil</span> te espera
         </h2>
         <p className="text-sm text-muted-foreground">
-          Com uma conta, suas opiniões e todos os seus rankings às cegas ficam guardados — e você
-          acessa de qualquer aparelho.
+          Com uma conta, suas opiniões e todos os seus Top 10 ficam guardados — e você acessa de
+          qualquer aparelho.
         </p>
         <Button asChild variant="hot" size="lg">
           <Link to="/auth">
@@ -184,11 +184,11 @@ function SignedInProfile() {
             <ListSkeleton />
           ) : rankings.data.length === 0 ? (
             <EmptyBox
-              text="Você ainda não fechou nenhuma rodada."
+              text="Você ainda não montou nenhum Top 10."
               cta={
                 <Button asChild variant="neon" size="sm">
                   <Link to="/" search={{}}>
-                    <Trophy /> Jogar minha primeira rodada
+                    <Trophy /> Montar meu primeiro Top 10
                   </Link>
                 </Button>
               }

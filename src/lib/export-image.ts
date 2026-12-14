@@ -71,8 +71,8 @@ export async function copyText(text: string): Promise<boolean> {
 
 export async function fireConfetti() {
   const { default: confetti } = await import("canvas-confetti");
-  // canvas-confetti needs hex colors: neon purple, pink, cyan and gold from the theme.
-  const colors = ["#b44cff", "#ff3ec8", "#3ee6ff", "#ffd54a"];
+  // canvas-confetti needs hex colors: logo red, crimson, coral, gold and white from the theme.
+  const colors = ["#d9252b", "#ff3b45", "#ff8f80", "#ffd54a", "#ffffff"];
   const base = { colors, zIndex: 100, disableForReducedMotion: true };
   confetti({ ...base, particleCount: 160, spread: 100, startVelocity: 45, origin: { y: 0.6 } });
   const end = Date.now() + 1400;

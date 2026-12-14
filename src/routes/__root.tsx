@@ -21,6 +21,13 @@ function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
+        <img
+          src="/brand/logo-mark.png"
+          alt="Anime Rivals"
+          width={327}
+          height={256}
+          className="mx-auto mb-6 h-20 w-auto"
+        />
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Essa página não existe</h2>
         <p className="mt-2 text-sm text-muted-foreground">
@@ -83,11 +90,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Anime Rivals" },
-      { name: "description", content: "Ranking às cegas e opiniões polêmicas de animes." },
+      { name: "description", content: "Seu Top 10 e opiniões de fã para fã sobre animes." },
       { property: "og:title", content: "Anime Rivals" },
-      { property: "og:description", content: "Ranking às cegas e opiniões polêmicas de animes." },
+      {
+        property: "og:description",
+        content: "Seu Top 10 e opiniões de fã para fã sobre animes.",
+      },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: "/brand/og-image.png" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "/brand/og-image.png" },
+      { name: "theme-color", content: "#0c0f16" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -100,7 +115,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.ico", sizes: "any" },
+      { rel: "icon", href: "/brand/icon-512.png", type: "image/png" },
+      { rel: "apple-touch-icon", href: "/brand/apple-touch-icon.png" },
     ],
   }),
   shellComponent: RootShell,

@@ -43,7 +43,7 @@ export function HotTakes() {
   const handleSave = (take: Omit<HotTake, "updatedAt">) => {
     const isUpdate = Boolean(takes[take.animeId]);
     playPop(take.rating);
-    toast.success(isUpdate ? "Opinião atualizada" : "Opinião salva 🔥", {
+    toast.success(isUpdate ? "Opinião atualizada" : "Opinião salva", {
       description:
         store.mode === "cloud"
           ? `${take.anime.title} · já aparece no feed da comunidade`
@@ -169,7 +169,7 @@ export function HotTakes() {
               <div className="rounded-xl border border-dashed border-glass-border p-6 text-center scanlines">
                 <p className="font-bold">Nada por aqui ainda.</p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Escolha um anime ao lado, dê uma nota e solte o verbo.
+                  Escolha um anime ao lado, dê uma nota e conte o que achou.
                 </p>
               </div>
             ) : list.length === 0 ? (

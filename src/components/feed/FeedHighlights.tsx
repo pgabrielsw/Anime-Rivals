@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Crown, Flame } from "lucide-react";
+import { Crown, Flame, ThumbsDown } from "lucide-react";
 
 import { CoverImage } from "@/components/CoverImage";
 import { UserAvatar } from "@/components/auth/UserAvatar";
@@ -28,7 +28,7 @@ export function FeedHighlights({ onOpenProfile }: { onOpenProfile: (item: FeedIt
     <section aria-label="Destaques da comunidade" className="grid gap-4 md:grid-cols-2">
       <HighlightFrame
         icon={<Flame className="h-4 w-4" />}
-        label="A opinião mais polêmica da semana"
+        label="Opinião mais contestada da semana"
         tone="pink"
       >
         {weekly.isPending ? (
@@ -36,23 +36,19 @@ export function FeedHighlights({ onOpenProfile }: { onOpenProfile: (item: FeedIt
         ) : weekly.isError ? (
           <Quiet text="O destaque da semana não carregou agora." />
         ) : !weekly.data ? (
-          <Quiet text="Ninguém discordou de ninguém essa semana (ainda). Bora tretar?" />
+          <Quiet text="Nenhuma opinião dividiu a comunidade essa semana. Que tal compartilhar a sua?" />
         ) : (
           <WeeklyHotTake item={weekly.data} onOpenProfile={() => onOpenProfile(weekly.data!)} />
         )}
       </HighlightFrame>
 
-      <HighlightFrame
-        icon={<Crown className="h-4 w-4" />}
-        label="Campeão do ranking às cegas"
-        tone="gold"
-      >
+      <HighlightFrame icon={<Crown className="h-4 w-4" />} label="O nº 1 da comunidade" tone="gold">
         {champion.isPending ? (
           <HighlightSkeleton />
         ) : champion.isError ? (
           <Quiet text="O campeão não carregou agora." />
         ) : !champion.data ? (
-          <Quiet text="Ninguém fechou uma rodada ainda. O trono está vago!" />
+          <Quiet text="Ninguém montou um Top 10 ainda. O trono está vago!" />
         ) : (
           <div className="flex gap-4">
             <div className="relative shrink-0">
@@ -75,7 +71,7 @@ export function FeedHighlights({ onOpenProfile }: { onOpenProfile: (item: FeedIt
               <p className="mt-3 text-sm">
                 1º lugar em{" "}
                 <strong className="font-hud text-gold">{champion.data.firstPlaceCount}</strong>{" "}
-                {champion.data.firstPlaceCount === 1 ? "rodada" : "rodadas"}
+                {champion.data.firstPlaceCount === 1 ? "Top 10" : "Top 10s"}
               </p>
               <p className="text-xs text-muted-foreground">
                 {champion.data.playerCount === 1
@@ -122,7 +118,8 @@ function WeeklyHotTake({ item, onOpenProfile }: { item: FeedItem; onOpenProfile:
           <p className="line-clamp-2 text-xs italic text-muted-foreground">"{item.comment}"</p>
         )}
         <p className="mt-auto text-sm text-tag-overrated">
-          👎 <strong className="font-hud">{item.counts.disagree}</strong>{" "}
+          <ThumbsDown className="mr-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />
+          <strong className="font-hud">{item.counts.disagree}</strong>{" "}
           {item.counts.disagree === 1 ? "pessoa discorda" : "pessoas discordam"} ·{" "}
           <span className="font-hud">{percent}%</span> dos votos
         </p>

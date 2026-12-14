@@ -13,6 +13,13 @@ em inglês ("Confirm your signup"). Estes arquivos trazem as versões em portugu
 O `recovery.html` só é usado se um dia o app voltar a chamar `resetPasswordForEmail`. Hoje a
 recuperação sai pelo Resend (`src/lib/password-reset-email.server.ts`), com o mesmo texto e visual.
 
+## Logo
+
+O topo de cada e-mail carrega `{{ .SiteURL }}/brand/email-logo.png`, que fica em `public/brand/`.
+Para a imagem aparecer, o **Site URL** do Supabase (Authentication → URL Configuration) precisa
+ser o endereço público do app, e não `localhost`. Se o e-mail estiver bloqueando imagens, o leitor
+vê o texto alternativo "Anime Rivals".
+
 ## Como aplicar
 
 1. Supabase Dashboard → **Authentication → Emails → Templates**.

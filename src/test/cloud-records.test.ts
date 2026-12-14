@@ -71,26 +71,39 @@ describe("Hot takes in the cloud", () => {
 
 describe("Blind ranking history", () => {
   it("saves all 10 anime with their positions 1 to 10", () => {
-    const data = buildRankingData(fullSlots(), "top");
+    const data = buildRankingData(fullSlots(), "surpresa", "top");
     expect(data?.slots).toHaveLength(10);
     expect(data?.slots[0]).toEqual({ position: 1, anime: LEGACY_ANIMES[0] });
     expect(data?.slots[9]?.position).toBe(10);
   });
 
   it("does not save an unfinished round", () => {
-    expect(buildRankingData(placeAnime(createEmptySlots(), 0, anime), "top")).toBeNull();
+    expect(buildRankingData(placeAnime(createEmptySlots(), 0, anime), "manual", null)).toBeNull();
   });
 
   it("reads a saved round back in order", () => {
-    const data = buildRankingData(fullSlots(), "retro")!;
+    const data = buildRankingData(fullSlots(), "surpresa", "retro")!;
     const shuffled = { ...data, slots: [...data.slots].reverse() };
     const parsed = parseRankingData(shuffled);
     expect(parsed?.filter).toBe("retro");
+    expect(parsed?.mode).toBe("surpresa");
     expect(parsed?.slots.map((a) => a.id)).toEqual(LEGACY_ANIMES.slice(0, 10).map((a) => a.id));
   });
 
+  it("saves a hand-picked Top 10 as 'manual' with no filter", () => {
+    const data = buildRankingData(fullSlots(), "manual", "top")!;
+    expect(data.mode).toBe("manual");
+    expect(data.filter).toBeNull();
+    expect(parseRankingData(data)?.mode).toBe("manual");
+  });
+
+  it("reads rankings saved before modes existed as 'surpresa'", () => {
+    const { mode: _drop, ...legacy } = buildRankingData(fullSlots(), "surpresa", "top")!;
+    expect(parseRankingData(legacy)?.mode).toBe("surpresa");
+  });
+
   it("keeps a visitor's finished round until sign-in", () => {
-    const data = buildRankingData(fullSlots(), "top");
+    const data = buildRankingData(fullSlots(), "surpresa", "top");
     const storage = {
       getItem: (k: string) => (k === PENDING_RANKING_KEY ? JSON.stringify(data) : null),
     };

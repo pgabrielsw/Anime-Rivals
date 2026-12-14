@@ -8,6 +8,11 @@ import {
   createRoundQueue,
   isRoundComplete,
   placeAnime,
+  addAnime,
+  hasAnime,
+  moveSlot,
+  nextEmptySlot,
+  removeAt,
 } from "@/lib/blind-ranking";
 import {
   OPINION_TAGS,
@@ -139,7 +144,7 @@ describe("Sharing", () => {
     let slots = createEmptySlots();
     ANIMES.slice(0, 10).forEach((a, i) => (slots = placeAnime(slots, i, a)));
     const text = formatRankingText(slots, "Pablo");
-    expect(text).toContain(`👑 1º ${ANIMES[0]!.title}`);
+    expect(text).toContain(`1º ${ANIMES[0]!.title}`);
     expect(text).toContain(`10º ${ANIMES[9]!.title}`);
     expect(text).toContain("— Pablo");
   });
@@ -148,5 +153,43 @@ describe("Sharing", () => {
     expect(parseMuted(null)).toBe(false);
     expect(parseMuted("1")).toBe(true);
     expect(parseMuted("0")).toBe(false);
+  });
+});
+
+describe("Top 10 'Do meu jeito'", () => {
+  const [a, b, c] = ANIMES as [Anime, Anime, Anime];
+
+  it("adds to the first empty position by default", () => {
+    let slots = addAnime(createEmptySlots(), a);
+    slots = addAnime(slots, b);
+    expect(slots[0]?.id).toBe(a.id);
+    expect(slots[1]?.id).toBe(b.id);
+    expect(nextEmptySlot(slots)).toBe(2);
+  });
+
+  it("adds to the chosen empty position when there is one", () => {
+    const slots = addAnime(createEmptySlots(), a, 4);
+    expect(slots[4]?.id).toBe(a.id);
+    expect(nextEmptySlot(slots)).toBe(0);
+  });
+
+  it("never repeats an anime and ignores adds when full", () => {
+    const once = addAnime(createEmptySlots(), a);
+    expect(addAnime(once, a)).toBe(once);
+    let full = createEmptySlots();
+    ANIMES.slice(0, 10).forEach((x) => (full = addAnime(full, x)));
+    expect(isRoundComplete(full)).toBe(true);
+    expect(nextEmptySlot(full)).toBeNull();
+    expect(addAnime(full, ANIMES[10]!)).toBe(full);
+  });
+
+  it("removes and reorders freely", () => {
+    let slots = addAnime(addAnime(addAnime(createEmptySlots(), a), b), c);
+    slots = moveSlot(slots, 2, 0);
+    expect(slots.slice(0, 3).map((x) => x?.id)).toEqual([c.id, b.id, a.id]);
+    slots = removeAt(slots, 1);
+    expect(slots[1]).toBeNull();
+    expect(hasAnime(slots, b.id)).toBe(false);
+    expect(moveSlot(slots, 0, 1)[1]?.id).toBe(c.id);
   });
 });

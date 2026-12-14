@@ -50,9 +50,9 @@ export function useReactions() {
         await setReaction(user.id, item.id, next);
         toast.success(
           next === "agree"
-            ? "👍 Você concorda"
+            ? "Você concorda com essa opinião"
             : next === "disagree"
-              ? "👎 Você discorda"
+              ? "Você discorda dessa opinião"
               : "Reação desfeita",
           { id: "reaction", description: item.anime.title, duration: 2000 },
         );

@@ -32,7 +32,7 @@ describe("Feed sorting", () => {
   it("'Mais Recentes' orders by publication date", () => {
     expect(feedOrder("recentes")).toEqual(["created_at"]);
   });
-  it("'Mais Polêmicos' orders by most 'Discordo' votes first", () => {
+  it("'Mais contestadas' orders by most 'Discordo' votes first", () => {
     expect(feedOrder("polemicos")[0]).toBe("disagree_count");
   });
   it("'Mais Aclamados' orders by most 'Concordo' votes first", () => {

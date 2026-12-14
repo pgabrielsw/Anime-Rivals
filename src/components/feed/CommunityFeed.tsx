@@ -119,7 +119,7 @@ export function CommunityFeed() {
               )}
               aria-hidden
             />
-            {live ? "Ao vivo" : "Conectando…"} · o que a galera anda falando de anime.
+            {live ? "Ao vivo" : "Conectando…"} · o que outros fãs estão achando dos animes.
           </p>
         </div>
         <div
@@ -180,7 +180,7 @@ export function CommunityFeed() {
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-glass-border p-10 text-center scanlines">
           <Flame className="h-10 w-10 text-neon-pink" />
           <p className="font-bold">O feed ainda está vazio.</p>
-          <p className="text-sm text-muted-foreground">Que tal começar a primeira treta?</p>
+          <p className="text-sm text-muted-foreground">Que tal compartilhar a primeira opinião?</p>
           <Button asChild variant="hot" size="sm">
             <Link to="/" search={{ tab: "opinioes" }}>
               <Flame /> Dar minha opinião

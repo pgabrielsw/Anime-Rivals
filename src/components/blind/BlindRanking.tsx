@@ -1,25 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  Copy,
-  Crown,
-  ImageDown,
-  Loader2,
-  Lock,
-  RefreshCw,
-  RotateCcw,
-  Shuffle,
-  SlidersHorizontal,
-  Trophy,
-} from "lucide-react";
-import { toast } from "sonner";
+import { Crown, Lock, RotateCcw, Shuffle, SlidersHorizontal, Trophy } from "lucide-react";
 
 import { ApiError, NeonSpinner } from "@/components/ApiStatus";
 import { CoverImage } from "@/components/CoverImage";
-import { CaptureStage, useCapturedImage } from "@/components/share/CaptureStage";
-import { RankingShareCard } from "@/components/share/ShareCards";
-import { SignatureInput } from "@/components/share/SignatureInput";
-
+import { RankingResultDialog } from "@/components/topten/RankingResultDialog";
+import { rankGlow } from "@/components/topten/rank-glow";
+import { useRecordRanking } from "@/components/topten/useRecordRanking";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -32,14 +19,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { animeMeta, type Anime } from "@/data/animes";
+import type { Anime } from "@/data/animes";
 import {
   SLOT_COUNT,
   canStartRound,
@@ -50,28 +30,15 @@ import {
   placeAnime,
   type Slots,
 } from "@/lib/blind-ranking";
-import { useSignature } from "@/hooks/use-signature";
-import { copyText, deliverFile, fireConfetti } from "@/lib/export-image";
+import { fireConfetti } from "@/lib/export-image";
 import { JikanError, RANKING_FILTERS, jikan, type RankingFilterId } from "@/lib/jikan";
 import { playClick, playLevelUp, playPop } from "@/lib/sfx";
-import { formatRankingText } from "@/lib/share";
 import { cn } from "@/lib/utils";
 import { RoundSetup } from "./RoundSetup";
-import { RoundSaveStatus, type SaveState } from "./RoundSaveStatus";
-import { useAuth } from "@/hooks/use-auth";
-import { cloudKeys, feedKeys, saveRanking } from "@/lib/cloud";
-import { PENDING_RANKING_KEY, buildRankingData } from "@/lib/cloud-records";
-
-function rankGlow(position: number, filled: boolean) {
-  if (position === 1) return "glow-text-gold";
-  if (!filled) return "glow-text-dim";
-  if (position === 2) return "glow-text-cyan";
-  if (position === 3) return "glow-text-pink";
-  return "glow-text-purple";
-}
 
 type Phase = "setup" | "loading" | "error" | "playing";
 
+/** "Modo surpresa": 10 random anime, one at a time, each locked where it is placed. */
 export function BlindRanking() {
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<RankingFilterId>("top");
@@ -81,36 +48,13 @@ export function BlindRanking() {
   const [slots, setSlots] = useState<Slots>(createEmptySlots);
   const [lastPlaced, setLastPlaced] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
-  const [signature, setSignature] = useSignature();
-  const roundRef = useRef(0);
-  const { user } = useAuth();
-  const [saveState, setSaveState] = useState<SaveState>("idle");
   const [confirmRestart, setConfirmRestart] = useState(false);
-
-  // Finished rounds go to the account's history; visitors keep the last one locally until they sign in.
-  const recordRound = async (final: Slots) => {
-    const data = buildRankingData(final, filter);
-    if (!data) return;
-    if (!user) {
-      window.localStorage.setItem(PENDING_RANKING_KEY, JSON.stringify(data));
-      setSaveState("guest");
-      return;
-    }
-    setSaveState("saving");
-    try {
-      await saveRanking(data);
-      setSaveState("saved");
-      void queryClient.invalidateQueries({ queryKey: cloudKeys.rankings(user.id) });
-      void queryClient.invalidateQueries({ queryKey: feedKeys.achievements(user.id) });
-      void queryClient.invalidateQueries({ queryKey: feedKeys.champion });
-    } catch {
-      setSaveState("error");
-    }
-  };
+  const roundRef = useRef(0);
+  const { saveState, record, resetSaveState } = useRecordRanking();
 
   const resetBoard = () => {
     roundRef.current += 1;
-    setSaveState("idle");
+    resetSaveState();
     setQueue(null);
     setSlots(createEmptySlots());
     setLastPlaced(null);
@@ -157,8 +101,6 @@ export function BlindRanking() {
   const placed = filledCount(slots);
   const current = phase === "playing" && queue && placed < SLOT_COUNT ? queue[placed] : null;
   const complete = isRoundComplete(slots);
-  const rankingKey = `${slots.map((a) => a?.id ?? "-").join(",")}|${signature}`;
-  const image = useCapturedImage(showResult && complete, rankingKey);
 
   const handlePlace = (index: number) => {
     if (!current || slots[index]) return;
@@ -167,7 +109,7 @@ export function BlindRanking() {
     setLastPlaced(index);
     if (isRoundComplete(next)) {
       playLevelUp();
-      void recordRound(next);
+      void record(next, "surpresa", filter);
       setTimeout(() => {
         setShowResult(true);
         void fireConfetti();
@@ -177,25 +119,9 @@ export function BlindRanking() {
     }
   };
 
-  const handleExport = () => {
-    if (!image.blob) return;
-    playClick();
-    void deliverFile(image.blob, "meu-top-10-anime-rivals.png");
-    toast.success("Imagem pronta 🏆", { description: "Seu Top 10 está salvo como imagem." });
-  };
-
-  const handleCopy = async () => {
-    const ok = await copyText(formatRankingText(slots, signature));
-    playClick();
-    if (ok) toast.success("Top 10 copiado — é só colar onde quiser.");
-    else toast.error("Não deu para copiar. Tente de novo.");
-  };
-
-  const champion = slots[0];
-
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,380px)_1fr] lg:gap-10">
-      {/* Próximo anime */}
+      {/* Anime da vez */}
       <section aria-labelledby="next-anime" className="lg:sticky lg:top-6 lg:self-start">
         <div className="glass rounded-2xl p-5 sm:p-6">
           <div className="mb-5 flex items-center justify-between gap-2">
@@ -309,7 +235,7 @@ export function BlindRanking() {
         </div>
       </section>
 
-      {/* Slots */}
+      {/* Posições */}
       <section aria-labelledby="slots-title">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
           <h2 id="slots-title" className="font-display text-2xl uppercase sm:text-3xl">
@@ -426,112 +352,15 @@ export function BlindRanking() {
         </ol>
       </section>
 
-      <Dialog open={showResult} onOpenChange={setShowResult}>
-        <DialogContent className="glass-strong max-h-[92vh] overflow-y-auto shadow-neon-strong sm:max-w-lg">
-          <DialogHeader className="items-center text-center sm:text-center">
-            <p className="font-hud text-[10px] font-bold uppercase tracking-[0.4em] glow-text-cyan">
-              Rodada completa · 10/10
-            </p>
-            <DialogTitle className="font-display text-3xl uppercase">
-              Seu <span className="text-gold">Top 10</span>
-            </DialogTitle>
-            <DialogDescription>
-              Montado às cegas, sem volta. Orgulho ou arrependimento?
-            </DialogDescription>
-          </DialogHeader>
-
-          {champion && (
-            <div className="animate-champion mt-5 flex flex-col items-center gap-3 text-center">
-              <div className="relative">
-                <Crown className="absolute -top-7 left-1/2 h-9 w-9 -translate-x-1/2 animate-float-soft text-gold drop-shadow-[0_0_12px_var(--gold)]" />
-                <div className="rounded-2xl bg-gold p-[3px] shadow-gold">
-                  <CoverImage
-                    src={champion.image}
-                    alt={`Capa de ${champion.title}`}
-                    className="h-44 w-32 rounded-[calc(1rem-3px)] sm:h-52 sm:w-36"
-                  />
-                </div>
-              </div>
-              <div>
-                <p className="font-hud text-[10px] uppercase tracking-[0.35em] text-gold">
-                  Seu número 1
-                </p>
-                <p className="font-display text-2xl leading-tight">{champion.title}</p>
-                <p className="text-xs text-muted-foreground">{animeMeta(champion)}</p>
-              </div>
-            </div>
-          )}
-
-          <ol className="grid gap-1.5 sm:grid-cols-2">
-            {slots.map((anime, index) =>
-              anime && index > 0 ? (
-                <li
-                  key={anime.id}
-                  style={{ animationDelay: `${300 + index * 60}ms` }}
-                  className="glass animate-rise-in flex items-center gap-2.5 rounded-lg p-1.5"
-                >
-                  <span
-                    className={cn(
-                      "w-8 text-center font-hud text-base font-black",
-                      rankGlow(index + 1, true),
-                    )}
-                  >
-                    {(index + 1).toString().padStart(2, "0")}
-                  </span>
-                  <CoverImage src={anime.image} alt="" className="h-10 w-7 shrink-0 rounded" />
-                  <span className="min-w-0 flex-1 truncate text-sm font-bold">{anime.title}</span>
-                </li>
-              ) : null,
-            )}
-          </ol>
-
-          <RoundSaveStatus
-            state={saveState}
-            onRetry={() => void recordRound(slots)}
-            onOpenProfile={() => setShowResult(false)}
-          />
-
-          <SignatureInput value={signature} onChange={setSignature} />
-
-          <div className="grid gap-2 sm:grid-cols-2">
-            {image.error ? (
-              <Button
-                variant="neon"
-                onClick={image.retry}
-                className="h-auto min-h-9 whitespace-normal py-2"
-              >
-                <RefreshCw /> Gerar imagem de novo
-              </Button>
-            ) : (
-              <Button
-                variant="neon"
-                onClick={handleExport}
-                disabled={!image.blob || image.busy}
-                className="h-auto min-h-9 whitespace-normal py-2"
-              >
-                {image.busy || !image.blob ? <Loader2 className="animate-spin" /> : <ImageDown />}
-                Baixar imagem
-              </Button>
-            )}
-            <Button
-              variant="neon"
-              onClick={handleCopy}
-              className="h-auto min-h-9 whitespace-normal py-2"
-            >
-              <Copy /> Copiar como texto
-            </Button>
-          </div>
-          <Button variant="hot" className="w-full" onClick={backToSetup}>
-            <RotateCcw /> Jogar de novo
-          </Button>
-
-          {showResult && complete && (
-            <CaptureStage nodeRef={image.nodeRef}>
-              <RankingShareCard slots={slots} signature={signature} />
-            </CaptureStage>
-          )}
-        </DialogContent>
-      </Dialog>
+      <RankingResultDialog
+        open={showResult}
+        onOpenChange={setShowResult}
+        slots={slots}
+        mode="surpresa"
+        saveState={saveState}
+        onRetrySave={() => void record(slots, "surpresa", filter)}
+        onPlayAgain={backToSetup}
+      />
 
       <AlertDialog open={confirmRestart} onOpenChange={setConfirmRestart}>
         <AlertDialogContent className="glass-strong">

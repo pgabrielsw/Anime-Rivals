@@ -1,5 +1,5 @@
 import type { Anime } from "@/data/animes";
-import { SLOT_COUNT, type Slots } from "@/lib/blind-ranking";
+import { SLOT_COUNT, isRankingMode, type RankingMode, type Slots } from "@/lib/blind-ranking";
 import {
   COMMENT_MAX,
   isValidRating,
@@ -71,10 +71,13 @@ export function takesToImport(local: HotTakeMap, cloud: HotTakeMap): HotTake[] {
   return Object.values(local).filter((t) => !cloud[t.animeId]);
 }
 
-/* ---------- Blind rankings ---------- */
+/* ---------- Top 10 rankings (table `blind_rankings`) ---------- */
 
 export type RankingData = {
   version: 1;
+  /** Missing in rankings saved before "Do meu jeito" existed — those were all "surpresa". */
+  mode?: RankingMode;
+  /** Pool used in "surpresa"; null for "manual". */
   filter: RankingFilterId | null;
   slots: { position: number; anime: Anime }[];
 };
@@ -82,16 +85,22 @@ export type RankingData = {
 export type SavedRanking = {
   id: string;
   createdAt: number;
+  mode: RankingMode;
   filter: RankingFilterId | null;
   slots: Anime[];
 };
 
 /** JSON stored in `blind_rankings.ranking_data`; null unless all 10 slots are filled. */
-export function buildRankingData(slots: Slots, filter: RankingFilterId | null): RankingData | null {
+export function buildRankingData(
+  slots: Slots,
+  mode: RankingMode,
+  filter: RankingFilterId | null,
+): RankingData | null {
   if (slots.length !== SLOT_COUNT || slots.some((a) => !a)) return null;
   return {
     version: 1,
-    filter,
+    mode,
+    filter: mode === "surpresa" ? filter : null,
     slots: slots.map((anime, i) => ({ position: i + 1, anime: anime! })),
   };
 }
@@ -106,7 +115,7 @@ function isAnime(value: unknown): value is Anime {
 /** Read a stored ranking back, ordered 1º→10º. Returns null for malformed data. */
 export function parseRankingData(
   value: unknown,
-): { filter: RankingFilterId | null; slots: Anime[] } | null {
+): { mode: RankingMode; filter: RankingFilterId | null; slots: Anime[] } | null {
   const data = value as Partial<RankingData> | null;
   if (!data || !Array.isArray(data.slots) || data.slots.length !== SLOT_COUNT) return null;
   const ordered = [...data.slots].sort((a, b) => (a?.position ?? 0) - (b?.position ?? 0));
@@ -120,7 +129,8 @@ export function parseRankingData(
     });
   }
   const filter = data.filter && data.filter in RANKING_FILTERS ? data.filter : null;
-  return { filter, slots };
+  const mode = isRankingMode(data.mode) ? data.mode : "surpresa";
+  return { mode, filter, slots };
 }
 
 /* ---------- Pending guest ranking ---------- */

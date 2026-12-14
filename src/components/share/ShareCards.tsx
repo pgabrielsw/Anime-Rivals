@@ -1,6 +1,7 @@
 import { animeMeta, type Anime } from "@/data/animes";
-import type { Slots } from "@/lib/blind-ranking";
+import type { RankingMode, Slots } from "@/lib/blind-ranking";
 import type { HotTake, OpinionTag } from "@/lib/hot-takes";
+import { RANKING_TAGLINE } from "@/lib/share";
 import { cn } from "@/lib/utils";
 
 /*
@@ -60,30 +61,38 @@ function CardFooter({ signature }: { signature: string }) {
         </p>
       </div>
       <div className="text-right">
-        <p className="font-display text-[40px] uppercase leading-none">
-          <span className="text-highlight">Anime</span>{" "}
-          <span className="text-neon-pink">Rivals</span>
-        </p>
-        <p className="mt-1 font-hud text-[16px] text-muted-foreground">{today()}</p>
+        <img
+          src="/brand/logo-horizontal.png"
+          alt="Anime Rivals"
+          style={{ height: 72, width: "auto" }}
+          className="ml-auto"
+        />
+        <p className="mt-2 font-hud text-[16px] text-muted-foreground">{today()}</p>
       </div>
     </div>
   );
 }
 
-export function RankingShareCard({ slots, signature }: { slots: Slots; signature: string }) {
+export function RankingShareCard({
+  slots,
+  signature,
+  mode,
+}: {
+  slots: Slots;
+  signature: string;
+  mode: RankingMode;
+}) {
   const [champion, ...rest] = slots;
   return (
     <CardFrame>
       <div className="flex flex-1 flex-col px-14 pb-14 pt-14">
         <p className="font-hud text-[20px] font-bold uppercase tracking-[0.4em] text-highlight">
-          アニメ // Ranking às cegas
+          {mode === "surpresa" ? "アニメ // Modo surpresa" : "アニメ // Meu Top 10"}
         </p>
         <h1 className="mt-2 font-display text-[92px] uppercase leading-none">
           Meu Top <span className="text-neon-pink">10</span>
         </h1>
-        <p className="mt-2 text-[24px] text-muted-foreground">
-          Montado às cegas, sem arrependimentos.
-        </p>
+        <p className="mt-2 text-[24px] text-muted-foreground">{RANKING_TAGLINE[mode]}</p>
 
         {champion && (
           <div className="mt-8 flex items-center gap-8 rounded-3xl border-4 border-gold bg-card p-6">
@@ -96,7 +105,7 @@ export function RankingShareCard({ slots, signature }: { slots: Slots; signature
             />
             <div className="min-w-0">
               <p className="font-hud text-[22px] font-bold uppercase tracking-[0.3em] text-gold">
-                👑 01 · Lugar de honra
+                01 · Lugar de honra
               </p>
               <p className="mt-3 line-clamp-3 font-display text-[56px] leading-[1.05]">
                 {champion.title}
@@ -167,7 +176,7 @@ export function HotTakeShareCard({
         />
         <div className="share-cover-fade absolute inset-0" />
         <div className="absolute left-14 top-14 rounded-full border-2 border-neon-pink bg-background px-6 py-2 font-hud text-[22px] font-black uppercase tracking-[0.3em] text-neon-pink">
-          🔥 Opinião polêmica
+          Minha opinião
         </div>
         <div
           style={{ width: 190, height: 190 }}

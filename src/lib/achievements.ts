@@ -4,7 +4,7 @@
  */
 
 export type AchievementStats = {
-  /** Finished blind-ranking rounds saved in the account. */
+  /** Top 10 rankings (any mode) saved in the account. */
   rankingCount: number;
   /** Opinions (one per anime) the user has published. */
   takeCount: number;
@@ -14,7 +14,7 @@ export type AchievementStats = {
   controversialTakes: number;
 };
 
-/** An opinion counts as "polêmica" when it has more than this many "Discordo". */
+/** An opinion counts as "contestada" when it has more than this many "Discordo". */
 export const CONTROVERSIAL_DISAGREE_OVER = 5;
 
 export type AchievementId =
@@ -36,17 +36,17 @@ type Definition = {
 export const ACHIEVEMENTS: readonly Definition[] = [
   {
     id: "primeiro-duelo",
-    emoji: "🥊",
-    title: "Primeiro Duelo",
-    description: "Fechou o primeiro ranking às cegas.",
-    hint: "Feche seu primeiro ranking às cegas.",
+    emoji: "🥇",
+    title: "Primeiro Top 10",
+    description: "Montou e salvou o primeiro Top 10.",
+    hint: "Monte e salve seu primeiro Top 10.",
     goal: 1,
     progress: (s) => s.rankingCount,
   },
   {
     id: "polemico-de-elite",
-    emoji: "🌶️",
-    title: "Polêmico de Elite",
+    emoji: "🗣️",
+    title: "Voz Própria",
     description: `Teve 5 opiniões com mais de ${CONTROVERSIAL_DISAGREE_OVER} pessoas discordando.`,
     hint: `Tenha 5 opiniões com mais de ${CONTROVERSIAL_DISAGREE_OVER} pessoas discordando.`,
     goal: 5,

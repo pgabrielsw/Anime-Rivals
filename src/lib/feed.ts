@@ -7,7 +7,7 @@ import { isValidRating, isValidTag, type OpinionTag } from "@/lib/hot-takes";
 
 export const FEED_SORTS = {
   recentes: { label: "Recentes" },
-  polemicos: { label: "Mais polêmicas" },
+  polemicos: { label: "Mais contestadas" },
   aclamados: { label: "Mais aclamadas" },
 } as const;
 

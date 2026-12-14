@@ -103,6 +103,13 @@ function ResetPasswordPage() {
         </Link>
         <div className="glow-frame rounded-2xl">
           <div className="glass-strong rounded-[calc(1rem-2px)] border-0 p-6 text-center sm:p-8">
+            <img
+              src="/brand/logo-horizontal.png"
+              alt="Anime Rivals"
+              width={681}
+              height={160}
+              className="mx-auto mb-6 h-10 w-auto"
+            />
             <KeyRound className="mx-auto h-10 w-10 text-highlight" aria-hidden />
             <h1 className="mt-4 font-display text-2xl uppercase">
               Senha <span className="text-neon">nova</span>

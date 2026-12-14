@@ -56,7 +56,7 @@ export function CloudSync() {
           await queryClient.invalidateQueries({ queryKey: cloudKeys.rankings(user.id) });
           void queryClient.invalidateQueries({ queryKey: feedKeys.achievements(user.id) });
           void queryClient.invalidateQueries({ queryKey: feedKeys.champion });
-          toast.success("Seu último Top 10 foi salvo no histórico 🏆");
+          toast.success("Seu último Top 10 foi salvo no histórico");
         } catch (err) {
           console.error(err);
         }

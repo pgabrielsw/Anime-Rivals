@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Flame, Trophy } from "lucide-react";
+import { Flame, ThumbsDown, ThumbsUp, Trophy } from "lucide-react";
 
 import { ApiError, NeonSpinner } from "@/components/ApiStatus";
 import { CoverImage } from "@/components/CoverImage";
@@ -153,8 +153,14 @@ function ProfileBody({ target }: { target: ProfileTarget }) {
                         "{t.comment}"
                       </p>
                     )}
-                    <p className="mt-auto font-hud text-[10px] text-muted-foreground">
-                      👍 {t.counts.agree} · 👎 {t.counts.disagree}
+                    <p className="mt-auto flex items-center gap-2 font-hud text-[10px] text-muted-foreground">
+                      <span className="flex items-center gap-1">
+                        <ThumbsUp className="h-3 w-3" aria-label="Concordam" /> {t.counts.agree}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <ThumbsDown className="h-3 w-3" aria-label="Discordam" />{" "}
+                        {t.counts.disagree}
+                      </span>
                     </p>
                   </div>
                 </li>
@@ -174,7 +180,7 @@ function ProfileBody({ target }: { target: ProfileTarget }) {
           ) : rankings.isPending ? (
             <NeonSpinner label="Carregando rankings…" className="py-10" />
           ) : rankings.data.length === 0 ? (
-            <Empty text="Essa pessoa ainda não fechou nenhum ranking às cegas." />
+            <Empty text="Essa pessoa ainda não montou nenhum Top 10." />
           ) : (
             <ul className="space-y-2.5">
               {rankings.data.map((r) => (

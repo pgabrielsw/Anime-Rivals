@@ -1,3 +1,5 @@
+import { ThumbsDown, ThumbsUp } from "lucide-react";
+
 import { CoverImage } from "@/components/CoverImage";
 import { UserAvatar } from "@/components/auth/UserAvatar";
 import { RatingSeal } from "@/components/hottakes/RatingSeal";
@@ -119,11 +121,13 @@ export function FeedCard({ item, myReaction, isOwn, pending, onReact, onOpenProf
         {isOwn ? (
           <p className="rounded-lg border border-glass-border px-3 py-2 text-center text-xs text-muted-foreground">
             {item.counts.agree + item.counts.disagree === 0 ? (
-              "Essa é sua — agora é esperar a galera reagir."
+              "Essa é sua — agora é ver o que outros fãs acham."
             ) : (
               <>
-                <span className="text-tag-acclaim">👍 {item.counts.agree}</span> concordam ·{" "}
-                <span className="text-tag-overrated">👎 {item.counts.disagree}</span> discordam
+                <span className="text-tag-acclaim">{item.counts.agree}</span>{" "}
+                {item.counts.agree === 1 ? "concorda" : "concordam"} ·{" "}
+                <span className="text-tag-overrated">{item.counts.disagree}</span>{" "}
+                {item.counts.disagree === 1 ? "discorda" : "discordam"}
               </>
             )}
           </p>
@@ -181,7 +185,11 @@ function ReactionButton({
             : "tag-glow border-tag-overrated bg-tag-overrated/20"),
       )}
     >
-      <span aria-hidden>{agree ? "👍" : "👎"}</span>
+      {agree ? (
+        <ThumbsUp className="h-3.5 w-3.5" aria-hidden />
+      ) : (
+        <ThumbsDown className="h-3.5 w-3.5" aria-hidden />
+      )}
       {agree ? "Concordo" : "Discordo"}
       <span className="font-hud tabular-nums">{count}</span>
     </button>

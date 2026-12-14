@@ -22,12 +22,12 @@ const unlocked = (s: Partial<AchievementStats>) =>
     .map((a) => a.id);
 
 describe("achievements", () => {
-  it("Primeiro Duelo unlocks with the first finished ranking", () => {
+  it("Primeiro Top 10 unlocks with the first finished ranking", () => {
     expect(unlocked({ rankingCount: 0 })).not.toContain("primeiro-duelo");
     expect(unlocked({ rankingCount: 1 })).toContain("primeiro-duelo");
   });
 
-  it("Polêmico de Elite needs 5 opinions with more than 5 Discordo each", () => {
+  it("Voz Própria needs 5 opinions with more than 5 Discordo each", () => {
     const takes = (n: number, disagree: number) =>
       Array.from({ length: n }, () => ({ agree: 0, disagree }));
     expect(statsFromTakes(takes(5, 5), 0).controversialTakes).toBe(0);

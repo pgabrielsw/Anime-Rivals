@@ -1,10 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { EyeOff, Flame, UserRound, Users } from "lucide-react";
+import { EyeOff, Flame, Linkedin, UserRound, Users } from "lucide-react";
 
 import { AuthMenu } from "@/components/auth/AuthMenu";
 import { ProfilePanel } from "@/components/profile/ProfilePanel";
 
-import { BlindRanking } from "@/components/blind/BlindRanking";
+import { TopTen } from "@/components/topten/TopTen";
 import { CommunityFeed } from "@/components/feed/CommunityFeed";
 import { HotTakes } from "@/components/hottakes/HotTakes";
 import { RateLimitNotice } from "@/components/ApiStatus";
@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DEFAULT_FEED_SORT, isFeedSort, type FeedSort } from "@/lib/feed";
 
 const TABS = ["ranking", "opinioes", "feed", "perfil"] as const;
+const AUTHOR_LINKEDIN = "https://www.linkedin.com/in/pgabrielsw";
 type Tab = (typeof TABS)[number];
 
 export const Route = createFileRoute("/")({
@@ -26,17 +27,17 @@ export const Route = createFileRoute("/")({
   },
   head: () => ({
     meta: [
-      { title: "Anime Rivals — Ranking às Cegas e Opiniões Polêmicas" },
+      { title: "Anime Rivals — Seu Top 10 e opiniões de fã para fã" },
       {
         name: "description",
         content:
-          "Monte seu Top 10 às cegas, solte suas opiniões mais polêmicas e veja se a comunidade concorda ou discorda.",
+          "Monte seu Top 10 de animes, dê sua opinião sobre qualquer um e veja se outros fãs concordam com você.",
       },
       { property: "og:title", content: "Anime Rivals" },
       {
         property: "og:description",
         content:
-          "Ranking às cegas e opiniões polêmicas sobre qualquer anime do MyAnimeList — sem filtro, sem volta.",
+          "Monte seu Top 10, compartilhe sua opinião sobre qualquer anime do MyAnimeList e veja o que outros fãs pensam.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -77,20 +78,23 @@ function Index() {
         />
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 sm:px-6 sm:py-8">
           <div className="flex items-center justify-between gap-3">
-            <p className="font-hud text-[10px] font-bold uppercase tracking-[0.35em] glow-text-cyan sm:text-xs">
-              アニメ // Sem filtro
-            </p>
-            <div className="flex items-center gap-2">
+            <h1 className="min-w-0">
+              <img
+                src="/brand/logo-horizontal.png"
+                alt="Anime Rivals"
+                width={681}
+                height={160}
+                className="h-12 w-auto sm:h-16 lg:h-20"
+              />
+            </h1>
+            <div className="flex shrink-0 items-center gap-2">
               <SoundToggle className="bg-background/70" />
               <AuthMenu />
             </div>
           </div>
-          <h1 className="font-display text-4xl uppercase leading-[1.05] sm:text-6xl lg:text-7xl">
-            <span className="text-neon">Anime</span> Rivals
-          </h1>
           <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">
-            Monte seu Top 10 às cegas e solte as opiniões que ninguém tem coragem de falar — com
-            animes reais do MyAnimeList.
+            Monte seu Top 10 de animes, compartilhe o que você pensa de cada um e descubra quem
+            concorda com você — com animes reais do MyAnimeList.
           </p>
         </div>
       </header>
@@ -100,11 +104,11 @@ function Index() {
           <TabsList className="glass mb-8 h-auto w-full rounded-xl p-1.5 sm:w-auto">
             <TabsTrigger value="ranking" className={TRIGGER}>
               <EyeOff className="h-4 w-4 shrink-0" />
-              <TabLabel short="Ranking" full="Ranking às cegas" />
+              <TabLabel short="Top 10" full="Meu Top 10" />
             </TabsTrigger>
             <TabsTrigger value="opinioes" className={TRIGGER}>
               <Flame className="h-4 w-4 shrink-0" />
-              <TabLabel short="Opiniões" full="Opiniões polêmicas" />
+              <TabLabel short="Opiniões" full="Opiniões" />
             </TabsTrigger>
             <TabsTrigger value="feed" className={TRIGGER}>
               <Users className="h-4 w-4 shrink-0" />
@@ -122,7 +126,7 @@ function Index() {
             forceMount
             className="animate-in fade-in-0 slide-in-from-bottom-2 duration-300 data-[state=inactive]:hidden"
           >
-            <BlindRanking />
+            <TopTen />
           </TabsContent>
           <TabsContent
             value="opinioes"
@@ -147,10 +151,25 @@ function Index() {
 
       <footer className="border-t border-glass-border">
         <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>
-            <span className="font-display uppercase text-foreground">Anime Rivals</span> · feito por
-            fãs, para discutir anime sem filtro.
-          </p>
+          <div className="flex flex-col gap-1">
+            <p>
+              <span className="font-display uppercase text-foreground">Anime Rivals</span> · feito
+              por fãs, para trocar opiniões sobre anime.
+            </p>
+            <p className="flex items-center gap-1.5">
+              Desenvolvido por <span className="font-bold text-foreground">Pablo Gabriel</span>
+              <a
+                href={AUTHOR_LINKEDIN}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="LinkedIn de Pablo Gabriel"
+                title="LinkedIn de Pablo Gabriel"
+                className="grid h-7 w-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-highlight/10 hover:text-highlight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Linkedin className="h-4 w-4" aria-hidden />
+              </a>
+            </p>
+          </div>
           <p>
             Dados do{" "}
             <a

@@ -30,7 +30,7 @@ export const Route = createFileRoute("/auth")({
       {
         name: "description",
         content:
-          "Entre no Anime Rivals para publicar suas opiniões no feed, reagir às dos outros e guardar seus rankings às cegas.",
+          "Entre no Anime Rivals para publicar suas opiniões no feed, reagir às dos outros e guardar seus Top 10.",
       },
       { property: "og:title", content: "Entrar no Anime Rivals" },
       {
@@ -46,8 +46,8 @@ export const Route = createFileRoute("/auth")({
 
 const PERKS = [
   { icon: Users, text: "Publique suas opiniões no feed da comunidade" },
-  { icon: Flame, text: "Concorde ou discorde das tretas dos outros" },
-  { icon: Trophy, text: "Guarde o histórico dos seus rankings às cegas" },
+  { icon: Flame, text: "Concorde ou discorde das opiniões de outros fãs" },
+  { icon: Trophy, text: "Guarde todos os Top 10 que você montar" },
 ] as const;
 
 const SUBTITLE: Record<AuthMode, string> = {
@@ -243,8 +243,14 @@ function AuthPage() {
         </Link>
         <div className="glow-frame rounded-2xl">
           <div className="glass-strong rounded-[calc(1rem-2px)] border-0 p-6 sm:p-8">
-            <h1 className="font-display text-3xl uppercase">
-              <span className="text-neon">Anime</span> Rivals
+            <h1>
+              <img
+                src="/brand/logo-horizontal.png"
+                alt="Anime Rivals"
+                width={681}
+                height={160}
+                className="h-12 w-auto"
+              />
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">{SUBTITLE[mode]}</p>
 

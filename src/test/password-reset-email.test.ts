@@ -40,6 +40,19 @@ describe("buildPasswordResetEmail", () => {
     expect(message.html).toContain("Redefinir minha senha");
   });
 
+  it("usa o logo hospedado no próprio site quando recebe a origem", () => {
+    const message = buildPasswordResetEmail({
+      to: "jogador@exemplo.com",
+      actionLink: ACTION_LINK,
+      assetsOrigin: "https://animerivals.pgabriel.com.br",
+    });
+
+    expect(message.html).toContain(
+      'src="https://animerivals.pgabriel.com.br/brand/email-logo.png"',
+    );
+    expect(message.html).toContain('alt="Anime Rivals"');
+  });
+
   it("escapa o e-mail do destinatário no HTML", () => {
     const message = buildPasswordResetEmail({ to: "<x>@exemplo.com", actionLink: ACTION_LINK });
 

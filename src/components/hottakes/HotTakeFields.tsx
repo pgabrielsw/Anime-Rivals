@@ -99,7 +99,7 @@ export function HotTakeFields({
           id="hot-take-comment"
           value={comment}
           onChange={(e) => onComment(e.target.value.slice(0, COMMENT_MAX))}
-          placeholder="Solta o verbo em uma frase…"
+          placeholder="Conte em uma frase o que você achou…"
           maxLength={COMMENT_MAX}
           className="glass"
         />

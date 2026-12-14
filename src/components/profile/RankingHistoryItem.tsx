@@ -54,8 +54,12 @@ export function RankingHistoryItem({
               <p className="font-hud text-[10px] uppercase tracking-widest text-gold">Nº 1</p>
               <p className="truncate font-bold">{champion.title}</p>
               <p className="truncate text-xs text-muted-foreground">
-                {ranking.filter ? RANKING_FILTERS[ranking.filter].label : "Ranking às cegas"} ·{" "}
-                {dateTimeFmt.format(new Date(ranking.createdAt))}
+                {ranking.mode === "manual"
+                  ? "Do meu jeito"
+                  : ranking.filter
+                    ? `Modo surpresa · ${RANKING_FILTERS[ranking.filter].label}`
+                    : "Modo surpresa"}{" "}
+                · {dateTimeFmt.format(new Date(ranking.createdAt))}
               </p>
             </div>
             <ChevronDown

@@ -1,6 +1,6 @@
 import type { Anime } from "@/data/animes";
 import type { HotTake } from "@/lib/hot-takes";
-import type { Slots } from "@/lib/blind-ranking";
+import type { RankingMode, Slots } from "@/lib/blind-ranking";
 
 export const APP_NAME = "Anime Rivals";
 export const SIGNATURE_KEY = "anime-hot-takes:signature";
@@ -10,21 +10,30 @@ export function normalizeSignature(value: string): string {
   return value.replace(/\s+/g, " ").trimStart().slice(0, SIGNATURE_MAX);
 }
 
+/** One line under the title of a shared Top 10, by how it was built. */
+export const RANKING_TAGLINE: Record<RankingMode, string> = {
+  manual: "Os meus 10 favoritos, na minha ordem.",
+  surpresa: "Montado no modo surpresa, sem saber o que vinha a seguir.",
+};
+
 /** Plain-text version of a finished ranking, ready to paste anywhere. */
-export function formatRankingText(slots: Slots, signature = ""): string {
+export function formatRankingText(
+  slots: Slots,
+  signature = "",
+  mode: RankingMode = "manual",
+): string {
   const lines = slots.map((anime, index) => {
     const position = `${index + 1}º`;
     if (!anime) return `${position} —`;
-    const crown = index === 0 ? "👑 " : "";
-    return `${crown}${position} ${anime.title} (${anime.genre})`;
+    return `${position} ${anime.title} (${anime.genre})`;
   });
   const sign = signature.trim();
   return [
-    "🏆 MEU TOP 10 ÀS CEGAS",
+    "Meu Top 10 de animes",
     "",
     ...lines,
     "",
-    "Montado às cegas, sem arrependimentos.",
+    RANKING_TAGLINE[mode],
     ...(sign ? [`— ${sign}`] : []),
     `via ${APP_NAME}`,
   ].join("\n");
@@ -34,7 +43,7 @@ export function formatRankingText(slots: Slots, signature = ""): string {
 export function formatHotTakeText(anime: Anime, take: HotTake, signature = ""): string {
   const sign = signature.trim();
   return [
-    `🔥 OPINIÃO POLÊMICA — ${anime.title}`,
+    `Minha opinião sobre ${anime.title}`,
     `Nota: ${take.rating}/10 · ${take.tag}`,
     ...(take.comment ? [`"${take.comment}"`] : []),
     ...(sign ? [`— ${sign}`] : []),
