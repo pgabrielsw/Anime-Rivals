@@ -1,13 +1,4 @@
-<!-- LOVABLE:BEGIN -->
-> [!IMPORTANT]
-> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
-> published git history — force pushing, or rebasing/amending/squashing commits
-> that are already pushed — as it rewrites history on Lovable's side and the
-> user will likely lose their project history.
->
-> Commits you push to the connected branch sync back to Lovable and show up in
-> the editor, so keep the branch in a working state.
-<!-- LOVABLE:END -->
+# Anime Rivals — notes for coding agents
 
 ## Project rules
 - Game and opinion rules (slot locking, round size, rating range, tag list, storage parsing) live as pure functions in `src/lib/` and are covered by `src/test/blind-ranking.test.ts`; UI components only call them — keeps rules testable without rendering.
@@ -18,7 +9,7 @@
 - Tables (profiles, hot_takes, blind_rankings, hot_take_reactions) are SELECT-able by their owner only; public community data is read only through the views `hot_take_feed`, `blind_ranking_champions`, `public_profiles` and `public_blind_rankings` (security_invoker views over SECURITY DEFINER `*_rows()` functions exposing published columns and vote totals, never who voted) — keeps exposure column-limited without tautological RLS. Other people's data must never be read from the base tables.
 - The community feed reads `hot_take_feed` so sorting by votes happens in the database; feed rules (sorts, reaction toggling, row mapping) are pure in `src/lib/feed.ts`, tested in `src/test/feed.test.ts`. Freshness comes from one timer in `CommunityFeed` that invalidates `feedKeys.all` every 15s while visible — row realtime can't reach non-owners under owner-only RLS.
 - Sign-in is email/password only through the generated Supabase client; signup collects a display username, and `/reset-password` handles recovery links. No social providers in the UI.
-- Password-reset e-mails never use `resetPasswordForEmail`: on Lovable Cloud the Auth server is Lovable-owned and its default SMTP only delivers to team addresses (no dashboard/API access to configure custom SMTP, and Lovable Custom Emails requires a paid plan). The `forgot` mode calls the `requestPasswordReset` server function (`src/lib/auth-email.functions.ts`), which derives the origin from the request URL, creates the link with `auth.admin.generateLink` (sends nothing by itself) and delivers it via Resend from `src/lib/password-reset-email.server.ts`; it always answers generic success so account existence is never revealed. Requires the `RESEND_API_KEY` secret (and optional `RESEND_FROM_EMAIL`) in the Lovable/server environment and a Resend-verified sending domain.
+- Password-reset e-mails never use `resetPasswordForEmail`: they go through Resend so they come from the app's verified domain with the app's own template. The `forgot` mode calls the `requestPasswordReset` server function (`src/lib/auth-email.functions.ts`), which derives the origin from the request URL, creates the link with `auth.admin.generateLink` (sends nothing by itself) and delivers it via Resend from `src/lib/password-reset-email.server.ts`; it always answers generic success so account existence is never revealed. Requires the `RESEND_API_KEY` secret (and optional `RESEND_FROM_EMAIL`) in the server environment and a Resend-verified sending domain.
 - Every auth e-mail speaks pt-BR with the same layout: Supabase Auth templates (signup confirmation, e-mail change) live in `supabase/templates/` and are pasted into the dashboard (see its README); the Resend reset e-mail in `password-reset-email.server.ts` mirrors `recovery.html` — change both together.
 - Auth state comes from the single `AuthProvider` listener in `__root.tsx` (`useAuth`/`useProfile`); never add other `onAuthStateChange` subscribers for app state.
 - Read localStorage and shuffle only inside `useEffect` to avoid SSR hydration mismatches.

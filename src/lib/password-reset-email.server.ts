@@ -2,9 +2,8 @@ import { EMAIL_PATTERN } from "@/lib/auth-validation";
 
 /**
  * Password-reset e-mails are sent by THIS server code through Resend — not by
- * Supabase Auth's built-in SMTP. On Lovable Cloud (free plan) the Auth server
- * belongs to Lovable, its default SMTP only delivers to team addresses, and
- * there is no dashboard/API access to configure a custom SMTP there.
+ * Supabase Auth's built-in SMTP — so they come from the app's verified domain,
+ * with the app's own template, and don't depend on Supabase's low SMTP quota.
  *
  * Flow: `auth.admin.generateLink` creates a recovery link WITHOUT sending any
  * e-mail; we deliver that link ourselves via Resend. The link still carries
@@ -12,7 +11,7 @@ import { EMAIL_PATTERN } from "@/lib/auth-validation";
  * the rest. Never call `resetPasswordForEmail` for this flow.
  *
  * Server-only module (`.server.ts`): never import it from client code.
- * Requires the `RESEND_API_KEY` secret in the Lovable/server environment and
+ * Requires the `RESEND_API_KEY` secret in the server environment and
  * a Resend-verified sending domain (see `RESEND_FROM_EMAIL`).
  */
 

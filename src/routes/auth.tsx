@@ -211,9 +211,9 @@ function AuthPage() {
         return;
       }
 
-      // O envio NÃO usa resetPasswordForEmail: no Lovable Cloud (plano
-      // gratuito) o SMTP padrão do Auth só entrega para endereços da equipe.
-      // A server function gera o link com generateLink e entrega via Resend.
+      // O envio NÃO usa resetPasswordForEmail: a server function gera o link
+      // com generateLink e entrega via Resend, pelo domínio do app (ver
+      // src/lib/password-reset-email.server.ts).
       try {
         await requestPasswordReset({ data: { email: cleanEmail } });
       } catch (resetError) {

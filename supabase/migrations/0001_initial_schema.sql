@@ -1,6 +1,6 @@
 -- Anime Rivals — schema inicial (projeto Supabase próprio, sem dados)
 --
--- Recriação fiel do schema que hoje vive no Lovable Cloud, conforme
+-- Schema completo do app, conforme
 -- src/integrations/supabase/types.ts e as regras de src/lib/cloud.ts:
 --   * tabelas base com RLS restrita ao dono (auth.uid() = user_id);
 --   * leitura pública SOMENTE pelas views abaixo (security_invoker sobre

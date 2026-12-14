@@ -20,7 +20,7 @@ CREATE POLICY "Users create own profile" ON public.profiles
 CREATE POLICY "Users update own profile" ON public.profiles
   FOR UPDATE TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
 
--- Create the profile automatically on signup (email or Google/Lovable)
+-- Create the profile automatically on signup
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS trigger
 LANGUAGE plpgsql
