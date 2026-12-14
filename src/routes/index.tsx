@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { EyeOff, Flame, Linkedin, UserRound, Users } from "lucide-react";
+import { Flame, Linkedin, Trophy, UserRound, Users } from "lucide-react";
 
 import { AuthMenu } from "@/components/auth/AuthMenu";
 import { ProfilePanel } from "@/components/profile/ProfilePanel";
@@ -12,7 +12,9 @@ import { SoundToggle } from "@/components/SoundToggle";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DEFAULT_FEED_SORT, isFeedSort, type FeedSort } from "@/lib/feed";
 
-const TABS = ["ranking", "opinioes", "feed", "perfil"] as const;
+/** In display order; the first one is the default and is left out of the URL. */
+const TABS = ["feed", "opinioes", "ranking", "perfil"] as const;
+const DEFAULT_TAB: Tab = "feed";
 const AUTHOR_LINKEDIN = "https://www.linkedin.com/in/pgabrielsw";
 type Tab = (typeof TABS)[number];
 
@@ -20,7 +22,7 @@ export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>): { tab?: Tab; ordem?: FeedSort } => {
     const out: { tab?: Tab; ordem?: FeedSort } = {};
     const tab = search["tab"];
-    if (TABS.includes(tab as Tab) && tab !== "ranking") out.tab = tab as Tab;
+    if (TABS.includes(tab as Tab) && tab !== DEFAULT_TAB) out.tab = tab as Tab;
     const ordem = search["ordem"];
     if (isFeedSort(ordem) && ordem !== DEFAULT_FEED_SORT) out.ordem = ordem;
     return out;
@@ -60,11 +62,11 @@ function TabLabel({ short, full }: { short: string; full: string }) {
 }
 
 function Index() {
-  const { tab = "ranking" } = Route.useSearch();
+  const { tab = DEFAULT_TAB } = Route.useSearch();
   const navigate = useNavigate({ from: "/" });
   const setTab = (value: string) =>
     void navigate({
-      search: value === "ranking" ? {} : { tab: value as Tab },
+      search: value === DEFAULT_TAB ? {} : { tab: value as Tab },
       replace: true,
       resetScroll: false,
     });
@@ -102,17 +104,17 @@ function Index() {
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList className="glass mb-8 h-auto w-full rounded-xl p-1.5 sm:w-auto">
-            <TabsTrigger value="ranking" className={TRIGGER}>
-              <EyeOff className="h-4 w-4 shrink-0" />
-              <TabLabel short="Top 10" full="Meu Top 10" />
+            <TabsTrigger value="feed" className={TRIGGER}>
+              <Users className="h-4 w-4 shrink-0" />
+              <TabLabel short="Feed" full="Feed da comunidade" />
             </TabsTrigger>
             <TabsTrigger value="opinioes" className={TRIGGER}>
               <Flame className="h-4 w-4 shrink-0" />
               <TabLabel short="Opiniões" full="Opiniões" />
             </TabsTrigger>
-            <TabsTrigger value="feed" className={TRIGGER}>
-              <Users className="h-4 w-4 shrink-0" />
-              <TabLabel short="Feed" full="Feed da comunidade" />
+            <TabsTrigger value="ranking" className={TRIGGER}>
+              <Trophy className="h-4 w-4 shrink-0" />
+              <TabLabel short="Top 10" full="Meu Top 10" />
             </TabsTrigger>
             <TabsTrigger value="perfil" className={TRIGGER}>
               <UserRound className="h-4 w-4 shrink-0" />

@@ -187,7 +187,7 @@ function SignedInProfile() {
               text="Você ainda não montou nenhum Top 10."
               cta={
                 <Button asChild variant="neon" size="sm">
-                  <Link to="/" search={{}}>
+                  <Link to="/" search={{ tab: "ranking" }}>
                     <Trophy /> Montar meu primeiro Top 10
                   </Link>
                 </Button>
