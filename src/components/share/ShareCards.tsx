@@ -76,7 +76,7 @@ export function RankingShareCard({ slots, signature }: { slots: Slots; signature
     <CardFrame>
       <div className="flex flex-1 flex-col px-14 pb-14 pt-14">
         <p className="font-hud text-[20px] font-bold uppercase tracking-[0.4em] text-highlight">
-          アニメ // Ranking às Cegas
+          アニメ // Ranking às cegas
         </p>
         <h1 className="mt-2 font-display text-[92px] uppercase leading-none">
           Meu Top <span className="text-neon-pink">10</span>
@@ -96,7 +96,7 @@ export function RankingShareCard({ slots, signature }: { slots: Slots; signature
             />
             <div className="min-w-0">
               <p className="font-hud text-[22px] font-bold uppercase tracking-[0.3em] text-gold">
-                👑 01 · Lugar de Honra
+                👑 01 · Lugar de honra
               </p>
               <p className="mt-3 line-clamp-3 font-display text-[56px] leading-[1.05]">
                 {champion.title}
@@ -167,7 +167,7 @@ export function HotTakeShareCard({
         />
         <div className="share-cover-fade absolute inset-0" />
         <div className="absolute left-14 top-14 rounded-full border-2 border-neon-pink bg-background px-6 py-2 font-hud text-[22px] font-black uppercase tracking-[0.3em] text-neon-pink">
-          🔥 Opinião Polêmica
+          🔥 Opinião polêmica
         </div>
         <div
           style={{ width: 190, height: 190 }}

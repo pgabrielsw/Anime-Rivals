@@ -20,7 +20,7 @@ export function AchievementsSection({ userId }: { userId: string }) {
         </h2>
         {list && (
           <span className="font-hud text-xs uppercase tracking-widest text-muted-foreground">
-            <span className="text-gold">{unlockedCount}</span>/{list.length} desbloqueadas
+            <span className="text-gold">{unlockedCount}</span> de {list.length} conquistadas
           </span>
         )}
       </div>
@@ -64,7 +64,9 @@ export function AchievementsSection({ userId }: { userId: string }) {
                       >
                         {a.title}
                       </p>
-                      <p className="mt-1 text-xs text-muted-foreground">{a.description}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {a.unlocked ? a.description : a.hint}
+                      </p>
                     </div>
                     {!a.unlocked && (
                       <Lock
@@ -76,7 +78,7 @@ export function AchievementsSection({ userId }: { userId: string }) {
                   <div className="mt-auto">
                     <div className="mb-1 flex justify-between font-hud text-[10px] uppercase tracking-wider">
                       <span className={a.unlocked ? "text-gold" : "text-muted-foreground"}>
-                        {a.unlocked ? "Desbloqueada" : "Em progresso"}
+                        {a.unlocked ? "Conquistada" : a.current > 0 ? "Em andamento" : "Bloqueada"}
                       </span>
                       <span className="tabular-nums text-muted-foreground">
                         {Math.min(a.current, a.goal)}/{a.goal}

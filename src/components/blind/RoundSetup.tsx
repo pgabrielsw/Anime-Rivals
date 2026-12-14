@@ -24,10 +24,11 @@ export function RoundSetup({
   return (
     <div className="animate-rise-in flex flex-col gap-4">
       <p className="text-sm text-muted-foreground">
-        Escolha de onde vêm os animes. Vamos sortear <strong className="text-foreground">10</strong>{" "}
-        direto do MyAnimeList — e você só vê um por vez.
+        Escolha de onde vêm os animes. A gente sorteia{" "}
+        <strong className="text-foreground">10</strong> do MyAnimeList e mostra um de cada vez —
+        você decide a posição sem saber quais vêm depois.
       </p>
-      <div role="radiogroup" aria-label="Filtro da rodada" className="grid gap-2">
+      <div role="radiogroup" aria-label="De onde vêm os animes" className="grid gap-2">
         {RANKING_FILTER_IDS.map((id) => {
           const Icon = ICONS[id];
           const active = value === id;
@@ -68,7 +69,7 @@ export function RoundSetup({
         })}
       </div>
       <Button variant="neon" size="lg" onClick={onStart} className="w-full">
-        <Play /> Iniciar Rodada
+        <Play /> Começar rodada
       </Button>
     </div>
   );

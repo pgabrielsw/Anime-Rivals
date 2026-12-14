@@ -59,7 +59,7 @@ export function HotTakeCard({ anime, saved, onOpen, onShare }: Props) {
             {saved.tag}
           </Badge>
         ) : (
-          <span className="text-xs text-muted-foreground">Sem opinião</span>
+          <span className="text-xs text-muted-foreground">Ainda sem nota</span>
         )}
         <div className="flex shrink-0 items-center gap-1">
           {saved && (
@@ -69,8 +69,8 @@ export function HotTakeCard({ anime, saved, onOpen, onShare }: Props) {
               size="icon"
               className="h-7 w-7 text-muted-foreground hover:text-highlight"
               onClick={() => onShare(anime.id)}
-              aria-label={`Gerar card de hot take de ${anime.title}`}
-              title="Gerar Card de Hot Take"
+              aria-label={`Compartilhar opinião sobre ${anime.title}`}
+              title="Compartilhar"
             >
               <ImageDown />
             </Button>

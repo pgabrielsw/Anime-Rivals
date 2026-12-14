@@ -104,25 +104,25 @@ export const RANKING_FILTERS: Record<
   { label: string; hint: string; paths: string[] }
 > = {
   top: {
-    label: "Mais Populares da História",
+    label: "Os mais populares de todos os tempos",
     hint: "O topo do MyAnimeList",
     paths: ["/top/anime?sfw=true&limit=25&page=1", "/top/anime?sfw=true&limit=25&page=2"],
   },
   season: {
-    label: "Em Exibição / Temporada Atual",
+    label: "Temporada atual",
     hint: "O que está passando agora",
     paths: ["/seasons/now?sfw=true&limit=25&page=1", "/seasons/now?sfw=true&limit=25&page=2"],
   },
   action: {
-    label: "Animes de Ação/Shounen",
-    hint: "Porradaria e power-ups",
+    label: "Ação e shounen",
+    hint: "Porradaria, treino e power-up",
     paths: [
       "/anime?genres=1,27&order_by=members&sort=desc&sfw=true&limit=25&page=1",
       "/anime?genres=1,27&order_by=members&sort=desc&sfw=true&limit=25&page=2",
     ],
   },
   retro: {
-    label: "Animes Retrô (Anos 90/2000)",
+    label: "Retrô: anos 90 e 2000",
     hint: "Clássicos de 1990 a 2009",
     paths: [
       "/anime?start_date=1990-01-01&end_date=2009-12-31&type=tv&order_by=members&sort=desc&sfw=true&limit=25&page=1",
@@ -162,13 +162,13 @@ export function friendlyError(err: unknown): string {
   const kind = err instanceof JikanError ? err.kind : "network";
   switch (kind) {
     case "rate":
-      return "O MyAnimeList está recebendo pedidos demais agora. Espere uns segundos e tente de novo.";
+      return "O MyAnimeList está lotado de pedidos agora. Espere uns segundos e tente de novo.";
     case "server":
-      return "O MyAnimeList não respondeu direito desta vez. Normalmente volta rapidinho.";
+      return "O MyAnimeList não respondeu dessa vez. Costuma voltar rapidinho.";
     case "request":
-      return "Não deu para buscar esses animes. Tente outro termo ou filtro.";
+      return "Não deu para buscar esses animes. Tente de novo, outro nome ou outro filtro.";
     default:
-      return "Sem conexão com o MyAnimeList. Confira sua internet e tente de novo.";
+      return "Parece que a internet caiu. Confira sua conexão e tente de novo.";
   }
 }
 

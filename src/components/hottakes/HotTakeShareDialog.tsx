@@ -35,15 +35,15 @@ export function HotTakeShareDialog({ anime, take, onOpenChange }: Props) {
     if (!image.blob || !anime) return;
     playClick();
     void deliverFile(image.blob, `hot-take-${fileSlug(anime.title)}.png`);
-    toast.success("Card baixado", { description: anime.title });
+    toast.success("Imagem pronta", { description: anime.title });
   };
 
   const handleCopy = async () => {
     if (!anime || !take) return;
     const ok = await copyText(formatHotTakeText(anime, take, signature));
     playClick();
-    if (ok) toast.success("Texto copiado");
-    else toast.error("Não deu para copiar o texto");
+    if (ok) toast.success("Copiado — é só colar onde quiser.");
+    else toast.error("Não deu para copiar. Tente de novo.");
   };
 
   return (
@@ -51,7 +51,7 @@ export function HotTakeShareDialog({ anime, take, onOpenChange }: Props) {
       <DialogContent className="glass-strong max-h-[92vh] overflow-y-auto shadow-neon sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="font-display text-2xl uppercase">
-            Card de <span className="text-neon">Hot Take</span>
+            Compartilhe sua <span className="text-neon">opinião</span>
           </DialogTitle>
           <DialogDescription>{anime?.title}</DialogDescription>
         </DialogHeader>
@@ -69,7 +69,7 @@ export function HotTakeShareDialog({ anime, take, onOpenChange }: Props) {
               <div className="flex h-full flex-col items-center justify-center gap-2 text-sm text-muted-foreground">
                 {image.error ? (
                   <>
-                    <p>Não deu para gerar a imagem.</p>
+                    <p>A imagem não saiu dessa vez.</p>
                     <Button variant="neon" size="sm" onClick={image.retry}>
                       <RefreshCw /> Tentar de novo
                     </Button>
@@ -77,7 +77,7 @@ export function HotTakeShareDialog({ anime, take, onOpenChange }: Props) {
                 ) : (
                   <>
                     <Loader2 className="h-6 w-6 animate-spin text-highlight" />
-                    Gerando card...
+                    Preparando a imagem…
                   </>
                 )}
               </div>
@@ -94,10 +94,10 @@ export function HotTakeShareDialog({ anime, take, onOpenChange }: Props) {
 
         <div className="grid gap-2 sm:grid-cols-2">
           <Button variant="hot" onClick={handleDownload} disabled={!image.blob || image.busy}>
-            {image.busy ? <Loader2 className="animate-spin" /> : <Download />} Baixar PNG
+            {image.busy ? <Loader2 className="animate-spin" /> : <Download />} Baixar imagem
           </Button>
           <Button variant="neon" onClick={handleCopy}>
-            <Copy /> Copiar texto
+            <Copy /> Copiar como texto
           </Button>
         </div>
 

@@ -28,8 +28,7 @@ export function AuthMenu() {
     return (
       <Button asChild variant="hot" size="sm" className="rounded-full">
         <Link to="/auth">
-          <LogIn /> <span className="hidden sm:inline">Entrar / Cadastrar</span>
-          <span className="sm:hidden">Entrar</span>
+          <LogIn /> Entrar
         </Link>
       </Button>
     );
@@ -61,7 +60,7 @@ export function AuthMenu() {
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
           <Link to="/" search={{ tab: "perfil" }}>
-            <UserRound /> Meu Perfil
+            <UserRound /> Meu perfil
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem

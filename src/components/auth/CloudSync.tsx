@@ -36,14 +36,14 @@ export function CloudSync() {
           if (fresh.length > 0) {
             toast.success(
               fresh.length === 1
-                ? "1 opinião deste navegador foi salva na sua conta"
-                : `${fresh.length} opiniões deste navegador foram salvas na sua conta`,
+                ? "Trouxemos 1 opinião que você deu antes de entrar"
+                : `Trouxemos ${fresh.length} opiniões que você deu antes de entrar`,
             );
           }
         } catch (err) {
           console.error(err);
           toast.error(
-            "Não deu para levar suas opiniões para a conta agora. Elas continuam neste navegador.",
+            "Não deu para levar suas opiniões para a conta agora, mas elas continuam salvas neste navegador.",
           );
         }
       }
@@ -56,7 +56,7 @@ export function CloudSync() {
           await queryClient.invalidateQueries({ queryKey: cloudKeys.rankings(user.id) });
           void queryClient.invalidateQueries({ queryKey: feedKeys.achievements(user.id) });
           void queryClient.invalidateQueries({ queryKey: feedKeys.champion });
-          toast.success("Seu último ranking foi salvo no histórico 🏆");
+          toast.success("Seu último Top 10 foi salvo no histórico 🏆");
         } catch (err) {
           console.error(err);
         }

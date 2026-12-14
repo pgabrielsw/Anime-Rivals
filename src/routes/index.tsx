@@ -48,6 +48,16 @@ export const Route = createFileRoute("/")({
 const TRIGGER =
   "min-w-0 flex-1 gap-1.5 whitespace-normal rounded-lg px-2 py-2.5 font-hud text-[10px] font-bold uppercase leading-tight sm:flex-none sm:gap-2 sm:px-5 sm:text-xs";
 
+/** Short label on phones (4 tabs side by side), full label from `sm` up. */
+function TabLabel({ short, full }: { short: string; full: string }) {
+  return (
+    <>
+      <span className="sm:hidden">{short}</span>
+      <span className="hidden sm:inline">{full}</span>
+    </>
+  );
+}
+
 function Index() {
   const { tab = "ranking" } = Route.useSearch();
   const navigate = useNavigate({ from: "/" });
@@ -68,7 +78,7 @@ function Index() {
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 sm:px-6 sm:py-8">
           <div className="flex items-center justify-between gap-3">
             <p className="font-hud text-[10px] font-bold uppercase tracking-[0.35em] glow-text-cyan sm:text-xs">
-              アニメ // Sem filtro // v4.0
+              アニメ // Sem filtro
             </p>
             <div className="flex items-center gap-2">
               <SoundToggle className="bg-background/70" />
@@ -89,16 +99,20 @@ function Index() {
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList className="glass mb-8 h-auto w-full rounded-xl p-1.5 sm:w-auto">
             <TabsTrigger value="ranking" className={TRIGGER}>
-              <EyeOff className="h-4 w-4 shrink-0" /> Ranking às Cegas
+              <EyeOff className="h-4 w-4 shrink-0" />
+              <TabLabel short="Ranking" full="Ranking às cegas" />
             </TabsTrigger>
             <TabsTrigger value="opinioes" className={TRIGGER}>
-              <Flame className="h-4 w-4 shrink-0" /> Opiniões Polêmicas
+              <Flame className="h-4 w-4 shrink-0" />
+              <TabLabel short="Opiniões" full="Opiniões polêmicas" />
             </TabsTrigger>
             <TabsTrigger value="feed" className={TRIGGER}>
-              <Users className="h-4 w-4 shrink-0" /> Feed da Comunidade
+              <Users className="h-4 w-4 shrink-0" />
+              <TabLabel short="Feed" full="Feed da comunidade" />
             </TabsTrigger>
             <TabsTrigger value="perfil" className={TRIGGER}>
-              <UserRound className="h-4 w-4 shrink-0" /> Meu Perfil
+              <UserRound className="h-4 w-4 shrink-0" />
+              <TabLabel short="Perfil" full="Meu perfil" />
             </TabsTrigger>
           </TabsList>
 
@@ -134,8 +148,8 @@ function Index() {
       <footer className="border-t border-glass-border">
         <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>
-            <span className="font-display uppercase text-foreground">Anime Rivals</span> · entre na
-            sua conta com e-mail e senha para publicar no feed e reagir às opiniões.
+            <span className="font-display uppercase text-foreground">Anime Rivals</span> · feito por
+            fãs, para discutir anime sem filtro.
           </p>
           <p>
             Dados do{" "}

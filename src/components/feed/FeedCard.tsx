@@ -14,13 +14,22 @@ const absoluteFmt = new Intl.DateTimeFormat("pt-BR", {
   minute: "2-digit",
 });
 
+const shortDateFmt = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short" });
+
+/** "agora mesmo", "há 5 min", "há 3 h", "ontem", "há 4 dias", then "12 de dez.". */
 export function postedAt(ms: number, now = Date.now()) {
   const minutes = Math.floor((now - ms) / 60_000);
   if (minutes < 1) return "agora mesmo";
   if (minutes < 60) return `há ${minutes} min`;
   const hours = Math.floor(minutes / 60);
   if (hours < 24) return `há ${hours} h`;
-  return absoluteFmt.format(new Date(ms));
+  const days = Math.floor(hours / 24);
+  if (days === 1) return "ontem";
+  if (days < 7) return `há ${days} dias`;
+  const date = new Date(ms);
+  return new Date(now).getFullYear() === date.getFullYear()
+    ? shortDateFmt.format(date)
+    : absoluteFmt.format(date);
 }
 
 type Props = {
@@ -107,24 +116,35 @@ export function FeedCard({ item, myReaction, isOwn, pending, onReact, onOpenProf
             style={{ width: `${percent ?? 0}%` }}
           />
         </div>
-        <div className="grid grid-cols-2 gap-2">
-          <ReactionButton
-            kind="agree"
-            count={item.counts.agree}
-            active={myReaction === "agree"}
-            disabled={isOwn || pending}
-            ownTake={isOwn}
-            onClick={() => onReact("agree")}
-          />
-          <ReactionButton
-            kind="disagree"
-            count={item.counts.disagree}
-            active={myReaction === "disagree"}
-            disabled={isOwn || pending}
-            ownTake={isOwn}
-            onClick={() => onReact("disagree")}
-          />
-        </div>
+        {isOwn ? (
+          <p className="rounded-lg border border-glass-border px-3 py-2 text-center text-xs text-muted-foreground">
+            {item.counts.agree + item.counts.disagree === 0 ? (
+              "Essa é sua — agora é esperar a galera reagir."
+            ) : (
+              <>
+                <span className="text-tag-acclaim">👍 {item.counts.agree}</span> concordam ·{" "}
+                <span className="text-tag-overrated">👎 {item.counts.disagree}</span> discordam
+              </>
+            )}
+          </p>
+        ) : (
+          <div className="grid grid-cols-2 gap-2">
+            <ReactionButton
+              kind="agree"
+              count={item.counts.agree}
+              active={myReaction === "agree"}
+              disabled={isOwn || pending}
+              onClick={() => onReact("agree")}
+            />
+            <ReactionButton
+              kind="disagree"
+              count={item.counts.disagree}
+              active={myReaction === "disagree"}
+              disabled={isOwn || pending}
+              onClick={() => onReact("disagree")}
+            />
+          </div>
+        )}
       </div>
     </article>
   );
@@ -135,14 +155,12 @@ function ReactionButton({
   count,
   active,
   disabled,
-  ownTake,
   onClick,
 }: {
   kind: ReactionType;
   count: number;
   active: boolean;
   disabled: boolean;
-  ownTake: boolean;
   onClick: () => void;
 }) {
   const agree = kind === "agree";
@@ -152,7 +170,6 @@ function ReactionButton({
       onClick={onClick}
       disabled={disabled}
       aria-pressed={active}
-      title={ownTake ? "Você não pode reagir à sua própria opinião" : undefined}
       className={cn(
         "flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs font-bold transition-all duration-200 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100",
         agree

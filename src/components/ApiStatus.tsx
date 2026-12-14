@@ -10,7 +10,7 @@ export function ApiError({
   error,
   onRetry,
   className,
-  title = "Ops, deu ruim no MyAnimeList",
+  title = "Ops, o MyAnimeList não respondeu",
   message,
 }: {
   error: unknown;
@@ -36,7 +36,7 @@ export function ApiError({
         <p className="mt-1 text-sm text-muted-foreground">{message ?? friendlyError(error)}</p>
       </div>
       <Button variant="hot" onClick={onRetry}>
-        <RefreshCw /> Tentar Novamente
+        <RefreshCw /> Tentar de novo
       </Button>
     </div>
   );
@@ -57,7 +57,7 @@ export function RateLimitNotice() {
         className="h-4 w-4 animate-spin text-highlight [animation-duration:2s]"
         aria-hidden
       />
-      Muita gente consultando o MyAnimeList — tentando de novo em instantes…
+      Muita gente buscando anime agora — já já a gente tenta de novo…
     </div>
   );
 }

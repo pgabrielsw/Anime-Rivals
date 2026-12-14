@@ -79,7 +79,7 @@ function ProfileBody({ target }: { target: ProfileTarget }) {
           <DialogDescription>
             {profile.data
               ? `No Anime Rivals desde ${dateFmt.format(new Date(profile.data.createdAt))}`
-              : "Jogador do Anime Rivals"}
+              : "Membro do Anime Rivals"}
           </DialogDescription>
         </div>
       </DialogHeader>
@@ -117,7 +117,7 @@ function ProfileBody({ target }: { target: ProfileTarget }) {
           ) : takes.isPending ? (
             <NeonSpinner label="Carregando opiniões…" className="py-10" />
           ) : takes.data.length === 0 ? (
-            <Empty text="Nenhuma opinião publicada ainda." />
+            <Empty text="Essa pessoa ainda não publicou nenhuma opinião." />
           ) : (
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {takes.data.map((t) => (
@@ -174,7 +174,7 @@ function ProfileBody({ target }: { target: ProfileTarget }) {
           ) : rankings.isPending ? (
             <NeonSpinner label="Carregando rankings…" className="py-10" />
           ) : rankings.data.length === 0 ? (
-            <Empty text="Nenhuma rodada do Ranking às Cegas concluída ainda." />
+            <Empty text="Essa pessoa ainda não fechou nenhum ranking às cegas." />
           ) : (
             <ul className="space-y-2.5">
               {rankings.data.map((r) => (

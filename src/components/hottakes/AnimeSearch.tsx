@@ -49,8 +49,8 @@ export function AnimeSearch({ takes, onOpen, onShare }: Props) {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Pesquisar qualquer anime..."
-          aria-label="Pesquisar qualquer anime"
+          placeholder="Busque qualquer anime…"
+          aria-label="Buscar anime"
           className="glass h-12 rounded-xl pl-12 pr-12 text-base shadow-neon focus-visible:shadow-cyan [&::-webkit-search-cancel-button]:hidden"
         />
         <div className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center">
@@ -76,12 +76,12 @@ export function AnimeSearch({ takes, onOpen, onShare }: Props) {
               Resultados para <span className="text-highlight">“{term}”</span>
             </>
           ) : (
-            "Populares no MyAnimeList"
+            "Em alta no MyAnimeList"
           )}
         </h3>
         {tooShort && (
           <p className="text-xs text-muted-foreground">
-            Digite pelo menos {SEARCH_MIN_CHARS} letras
+            Continue digitando… (mínimo de {SEARCH_MIN_CHARS} letras)
           </p>
         )}
       </div>
@@ -96,8 +96,10 @@ export function AnimeSearch({ takes, onOpen, onShare }: Props) {
         </ResultGrid>
       ) : list.length === 0 ? (
         <div className="glass rounded-2xl p-8 text-center">
-          <p className="font-bold">Nenhum anime encontrado.</p>
-          <p className="mt-1 text-sm text-muted-foreground">Tente o nome em inglês ou japonês.</p>
+          <p className="font-bold">Não achamos nenhum anime com esse nome.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Tente o título em inglês ou em japonês (ex.: “Shingeki no Kyojin”).
+          </p>
         </div>
       ) : (
         <ResultGrid className={cn(results.isPlaceholderData && "opacity-60 transition-opacity")}>

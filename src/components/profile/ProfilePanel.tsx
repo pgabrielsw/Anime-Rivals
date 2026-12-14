@@ -43,8 +43,8 @@ function SignedOutProfile() {
           Seu <span className="text-neon">perfil</span> te espera
         </h2>
         <p className="text-sm text-muted-foreground">
-          Crie uma conta para guardar suas opiniões polêmicas e o histórico de todos os seus
-          rankings às cegas — em qualquer aparelho.
+          Com uma conta, suas opiniões e todos os seus rankings às cegas ficam guardados — e você
+          acessa de qualquer aparelho.
         </p>
         <Button asChild variant="hot" size="lg">
           <Link to="/auth">
@@ -89,8 +89,8 @@ function SignedInProfile() {
               </p>
             )}
             <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Globe className="h-3.5 w-3.5 text-highlight" aria-hidden /> Suas opiniões e rankings
-              aparecem no Feed da Comunidade.
+              <Globe className="h-3.5 w-3.5 text-highlight" aria-hidden /> Suas opiniões aparecem no
+              feed, e qualquer pessoa pode ver seu perfil e seus rankings.
             </p>
           </div>
           <dl className="grid grid-cols-3 gap-2 text-center">
@@ -110,20 +110,20 @@ function SignedInProfile() {
             className="mb-4 flex items-center gap-2 font-display text-xl uppercase"
           >
             <Flame className="h-5 w-5 text-neon-pink" /> Minhas{" "}
-            <span className="text-neon">Opiniões</span>
+            <span className="text-neon">opiniões</span>
           </h2>
           {takes.error ? (
             <ApiError
               error={takes.error}
               onRetry={takes.retry}
               title="Não deu para carregar"
-              message="Suas opiniões estão seguras na nuvem, mas não chegaram agora. Tente de novo."
+              message="Suas opiniões estão guardadas, só não chegaram agora. Tente de novo."
             />
           ) : takes.loading ? (
             <ListSkeleton />
           ) : takeList.length === 0 ? (
             <EmptyBox
-              text="Você ainda não soltou nenhuma opinião."
+              text="Você ainda não deu nenhuma opinião."
               cta={
                 <Button asChild variant="neon" size="sm">
                   <Link to="/" search={{ tab: "opinioes" }}>
@@ -170,25 +170,25 @@ function SignedInProfile() {
             id="profile-rankings"
             className="mb-4 flex items-center gap-2 font-display text-xl uppercase"
           >
-            <Trophy className="h-5 w-5 text-gold" /> Histórico de{" "}
-            <span className="text-neon">Rankings</span>
+            <Trophy className="h-5 w-5 text-gold" /> Meus{" "}
+            <span className="text-neon">rankings</span>
           </h2>
           {rankings.isError ? (
             <ApiError
               error={rankings.error}
               onRetry={() => void rankings.refetch()}
               title="Não deu para carregar"
-              message="Seu histórico está guardado, mas não chegou agora. Tente de novo."
+              message="Seu histórico está guardado, só não chegou agora. Tente de novo."
             />
           ) : rankings.isPending ? (
             <ListSkeleton />
           ) : rankings.data.length === 0 ? (
             <EmptyBox
-              text="Nenhuma rodada completa ainda."
+              text="Você ainda não fechou nenhuma rodada."
               cta={
                 <Button asChild variant="neon" size="sm">
                   <Link to="/" search={{}}>
-                    <Trophy /> Jogar o Ranking às Cegas
+                    <Trophy /> Jogar minha primeira rodada
                   </Link>
                 </Button>
               }
@@ -221,9 +221,9 @@ function UsernameEditor({ userId, current }: { userId: string; current: string }
       await updateUsername(userId, clean);
       await queryClient.invalidateQueries({ queryKey: cloudKeys.profile(userId) });
       setEditing(false);
-      toast.success("Nome atualizado");
+      toast.success("Nome atualizado", { description: `Agora você aparece como ${clean}.` });
     } catch {
-      toast.error("Não deu para salvar o nome");
+      toast.error("Não deu para salvar o nome. Tente de novo.");
     } finally {
       setBusy(false);
     }
@@ -241,7 +241,7 @@ function UsernameEditor({ userId, current }: { userId: string; current: string }
             setValue(current);
             setEditing(true);
           }}
-          aria-label="Editar nome de usuário"
+          aria-label="Trocar meu nome"
         >
           <Pencil />
         </Button>
@@ -255,7 +255,7 @@ function UsernameEditor({ userId, current }: { userId: string; current: string }
         onChange={(e) => setValue(e.target.value)}
         maxLength={32}
         autoFocus
-        aria-label="Nome de usuário"
+        aria-label="Seu nome no perfil"
         className="glass h-9 max-w-xs"
       />
       <Button
@@ -296,10 +296,10 @@ function OwnRankingItem({ ranking, userId }: { ranking: SavedRanking; userId: st
       void queryClient.invalidateQueries({ queryKey: feedKeys.publicRankings(userId) });
       void queryClient.invalidateQueries({ queryKey: feedKeys.achievements(userId) });
       void queryClient.invalidateQueries({ queryKey: feedKeys.champion });
-      toast("Ranking removido do histórico");
+      toast("Ranking apagado do histórico");
     } catch {
       queryClient.setQueryData(key, before);
-      toast.error("Não deu para excluir o ranking");
+      toast.error("Não deu para apagar o ranking. Tente de novo.");
     }
   };
 

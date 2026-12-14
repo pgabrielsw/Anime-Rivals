@@ -30,13 +30,13 @@ export function AchievementWatcher() {
     playLevelUp();
     for (const id of fresh) {
       const a = list.find((x) => x.id === id)!;
-      toast.success(`Conquista desbloqueada: ${a.title}`, {
+      toast.success(`Nova conquista: ${a.title}`, {
         icon: <span className="text-lg leading-none">{a.emoji}</span>,
         description: a.description,
         duration: 7000,
         className: "border-gold/60 shadow-gold",
         action: {
-          label: "Ver",
+          label: "Ver no perfil",
           onClick: () => void navigate({ to: "/", search: { tab: "perfil" } }),
         },
       });

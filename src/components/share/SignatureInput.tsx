@@ -13,7 +13,7 @@ export function SignatureInput({
   return (
     <label className="block">
       <span className="mb-1.5 flex items-center gap-1.5 font-hud text-[10px] uppercase tracking-widest text-muted-foreground">
-        <PenLine className="h-3 w-3" /> Sua assinatura no card
+        <PenLine className="h-3 w-3" /> Assinar a imagem como
       </span>
       <Input
         value={value}

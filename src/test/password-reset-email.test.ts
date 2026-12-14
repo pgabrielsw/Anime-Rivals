@@ -11,7 +11,7 @@ describe("buildPasswordResetEmail", () => {
 
     expect(message.to).toBe("jogador@exemplo.com");
     expect(message.from).toBe("Anime Rivals <no-reply@pgabriel.com.br>");
-    expect(message.subject).toContain("Redefina sua senha");
+    expect(message.subject).toContain("redefinir a senha");
     expect(message.subject).toContain("Anime Rivals");
   });
 
@@ -29,7 +29,7 @@ describe("buildPasswordResetEmail", () => {
     const message = buildPasswordResetEmail({ to: "jogador@exemplo.com", actionLink: ACTION_LINK });
 
     expect(message.text).toContain(ACTION_LINK);
-    expect(message.text).toContain("ignore este e-mail");
+    expect(message.text).toContain("ignorar este e-mail");
   });
 
   it("inclui o link escapado no HTML (botão e fallback)", () => {
@@ -38,5 +38,12 @@ describe("buildPasswordResetEmail", () => {
     expect(message.html).toContain("type=recovery&amp;redirect_to=");
     expect(message.html).not.toContain("type=recovery&redirect_to=");
     expect(message.html).toContain("Redefinir minha senha");
+  });
+
+  it("escapa o e-mail do destinatário no HTML", () => {
+    const message = buildPasswordResetEmail({ to: "<x>@exemplo.com", actionLink: ACTION_LINK });
+
+    expect(message.html).toContain("&lt;x&gt;@exemplo.com");
+    expect(message.html).not.toContain("<x>@exemplo.com");
   });
 });

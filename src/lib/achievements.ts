@@ -24,7 +24,10 @@ type Definition = {
   id: AchievementId;
   emoji: string;
   title: string;
+  /** Past tense, shown once unlocked ("Concluiu…"). */
   description: string;
+  /** What to do to get it, shown while locked ("Conclua…"). */
+  hint: string;
   /** Value of `progress` needed to unlock. */
   goal: number;
   progress: (s: AchievementStats) => number;
@@ -35,7 +38,8 @@ export const ACHIEVEMENTS: readonly Definition[] = [
     id: "primeiro-duelo",
     emoji: "🥊",
     title: "Primeiro Duelo",
-    description: "Concluiu o primeiro Ranking às Cegas.",
+    description: "Fechou o primeiro ranking às cegas.",
+    hint: "Feche seu primeiro ranking às cegas.",
     goal: 1,
     progress: (s) => s.rankingCount,
   },
@@ -43,7 +47,8 @@ export const ACHIEVEMENTS: readonly Definition[] = [
     id: "polemico-de-elite",
     emoji: "🌶️",
     title: "Polêmico de Elite",
-    description: `Publicou 5 opiniões com mais de ${CONTROVERSIAL_DISAGREE_OVER} votos de "Discordo".`,
+    description: `Teve 5 opiniões com mais de ${CONTROVERSIAL_DISAGREE_OVER} pessoas discordando.`,
+    hint: `Tenha 5 opiniões com mais de ${CONTROVERSIAL_DISAGREE_OVER} pessoas discordando.`,
     goal: 5,
     progress: (s) => s.controversialTakes,
   },
@@ -51,7 +56,8 @@ export const ACHIEVEMENTS: readonly Definition[] = [
     id: "critico-de-respeito",
     emoji: "🏆",
     title: "Crítico de Respeito",
-    description: "Avaliou mais de 10 animes.",
+    description: "Deu nota para mais de 10 animes.",
+    hint: "Dê nota para mais de 10 animes.",
     goal: 11,
     progress: (s) => s.takeCount,
   },
@@ -59,7 +65,8 @@ export const ACHIEVEMENTS: readonly Definition[] = [
     id: "voz-da-razao",
     emoji: "🤝",
     title: "Voz da Razão",
-    description: 'Recebeu mais de 10 votos de "Concordo".',
+    description: "Mais de 10 pessoas concordaram com você.",
+    hint: "Receba mais de 10 “concordo” nas suas opiniões.",
     goal: 11,
     progress: (s) => s.agreeReceived,
   },

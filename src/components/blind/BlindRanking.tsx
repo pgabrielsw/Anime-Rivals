@@ -20,6 +20,16 @@ import { CaptureStage, useCapturedImage } from "@/components/share/CaptureStage"
 import { RankingShareCard } from "@/components/share/ShareCards";
 import { SignatureInput } from "@/components/share/SignatureInput";
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -75,6 +85,7 @@ export function BlindRanking() {
   const roundRef = useRef(0);
   const { user } = useAuth();
   const [saveState, setSaveState] = useState<SaveState>("idle");
+  const [confirmRestart, setConfirmRestart] = useState(false);
 
   // Finished rounds go to the account's history; visitors keep the last one locally until they sign in.
   const recordRound = async (final: Slots) => {
@@ -170,14 +181,14 @@ export function BlindRanking() {
     if (!image.blob) return;
     playClick();
     void deliverFile(image.blob, "meu-top-10-anime-rivals.png");
-    toast.success("Imagem do ranking baixada 🏆");
+    toast.success("Imagem pronta 🏆", { description: "Seu Top 10 está salvo como imagem." });
   };
 
   const handleCopy = async () => {
     const ok = await copyText(formatRankingText(slots, signature));
     playClick();
-    if (ok) toast.success("Ranking copiado — é só colar!");
-    else toast.error("Não deu para copiar o texto");
+    if (ok) toast.success("Top 10 copiado — é só colar onde quiser.");
+    else toast.error("Não deu para copiar. Tente de novo.");
   };
 
   const champion = slots[0];
@@ -189,7 +200,7 @@ export function BlindRanking() {
         <div className="glass rounded-2xl p-5 sm:p-6">
           <div className="mb-5 flex items-center justify-between gap-2">
             <h2 id="next-anime" className="font-hud text-sm font-bold uppercase text-neon">
-              {phase === "setup" ? "Monte a Rodada" : "Próximo Anime"}
+              {phase === "setup" ? "Monte a rodada" : complete ? "Rodada completa" : "Anime da vez"}
             </h2>
             {phase === "playing" ? (
               <Badge variant="outline" className="glass font-hud text-highlight">
@@ -216,7 +227,7 @@ export function BlindRanking() {
                 className="skeleton-shimmer mx-auto aspect-[3/4] w-full max-w-[260px] rounded-2xl"
                 aria-hidden
               />
-              <NeonSpinner label="Sorteando 10 animes…" />
+              <NeonSpinner label="Sorteando os 10 animes…" />
             </div>
           ) : phase === "error" ? (
             <div className="flex flex-col gap-2">
@@ -260,13 +271,14 @@ export function BlindRanking() {
                 </div>
               </div>
               <p className="mt-5 text-center text-sm text-muted-foreground">
-                Escolha uma posição. Sem volta — você não sabe o que vem depois.
+                Em que posição ele fica? Pense bem: não dá para mudar depois e você não sabe o que
+                vem a seguir.
               </p>
             </div>
           ) : complete ? (
             <div className="flex flex-col items-center gap-4 py-10 text-center">
               <Trophy className="h-14 w-14 animate-float-soft text-gold drop-shadow-[0_0_14px_var(--gold)]" />
-              <p className="font-display text-2xl text-gold">Ranking fechado!</p>
+              <p className="font-display text-2xl text-gold">Top 10 fechado!</p>
               <div className="flex flex-wrap justify-center gap-3">
                 <Button
                   variant="neon"
@@ -275,10 +287,10 @@ export function BlindRanking() {
                     void fireConfetti();
                   }}
                 >
-                  Ver resultado
+                  Ver meu Top 10
                 </Button>
                 <Button variant="hot" onClick={backToSetup}>
-                  <RotateCcw /> Reiniciar Jogo
+                  <RotateCcw /> Jogar de novo
                 </Button>
               </div>
             </div>
@@ -288,10 +300,10 @@ export function BlindRanking() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={backToSetup}
+              onClick={() => (placed > 0 ? setConfirmRestart(true) : backToSetup())}
               className="mt-4 w-full text-muted-foreground hover:text-highlight"
             >
-              <Shuffle /> Nova rodada
+              <Shuffle /> Recomeçar com outros animes
             </Button>
           )}
         </div>
@@ -304,7 +316,7 @@ export function BlindRanking() {
             Seu Top <span className="text-neon">10</span>
           </h2>
           <p className="font-hud text-xs uppercase text-muted-foreground">
-            {placed}/{SLOT_COUNT} desbloqueados
+            {placed} de {SLOT_COUNT} posições preenchidas
           </p>
         </div>
 
@@ -321,8 +333,10 @@ export function BlindRanking() {
                   disabled={locked || !current}
                   aria-label={
                     locked
-                      ? `${position}º lugar: ${anime.title} (travado)`
-                      : `Colocar no ${position}º lugar`
+                      ? `${position}º lugar: ${anime.title}`
+                      : current
+                        ? `Colocar ${current.title} em ${position}º lugar`
+                        : `${position}º lugar, vazio`
                   }
                   className={cn(
                     "arcade-slot group relative flex w-full items-center gap-3 overflow-hidden rounded-xl px-3 text-left sm:gap-4 sm:px-4",
@@ -366,7 +380,7 @@ export function BlindRanking() {
                       <span className="min-w-0 flex-1">
                         {honor && (
                           <span className="font-hud text-[10px] uppercase tracking-widest text-gold">
-                            Lugar de Honra
+                            Lugar de honra
                           </span>
                         )}
                         <span className={cn("block truncate font-bold", honor && "text-lg")}>
@@ -388,16 +402,21 @@ export function BlindRanking() {
                       <span className="flex flex-col">
                         {honor && (
                           <span className="flex items-center gap-1.5 font-hud text-xs uppercase tracking-widest text-gold">
-                            <Crown className="h-3.5 w-3.5" /> Lugar de Honra
+                            <Crown className="h-3.5 w-3.5" /> Lugar de honra
                           </span>
                         )}
                         <span className="text-sm text-muted-foreground transition-colors group-hover:text-foreground">
-                          {current ? "Colocar aqui" : phase === "loading" ? "Carregando…" : "Vazio"}
+                          {current ? "Colocar aqui" : phase === "loading" ? "Carregando…" : "Livre"}
                         </span>
                       </span>
-                      <span className="font-hud text-[10px] uppercase tracking-widest text-muted-foreground/60 transition-colors group-hover:text-highlight">
-                        {current ? "Insert ▸" : "—"}
-                      </span>
+                      {current && (
+                        <span
+                          className="text-lg leading-none text-muted-foreground/60 transition-colors group-hover:text-highlight"
+                          aria-hidden
+                        >
+                          ▸
+                        </span>
+                      )}
                     </span>
                   )}
                 </button>
@@ -411,13 +430,13 @@ export function BlindRanking() {
         <DialogContent className="glass-strong max-h-[92vh] overflow-y-auto shadow-neon-strong sm:max-w-lg">
           <DialogHeader className="items-center text-center sm:text-center">
             <p className="font-hud text-[10px] font-bold uppercase tracking-[0.4em] glow-text-cyan">
-              Stage clear // 10/10
+              Rodada completa · 10/10
             </p>
             <DialogTitle className="font-display text-3xl uppercase">
-              <span className="text-gold">Vitória!</span>
+              Seu <span className="text-gold">Top 10</span>
             </DialogTitle>
             <DialogDescription>
-              Às cegas, sem arrependimentos. Esse é o seu Top 10.
+              Montado às cegas, sem volta. Orgulho ou arrependimento?
             </DialogDescription>
           </DialogHeader>
 
@@ -435,7 +454,7 @@ export function BlindRanking() {
               </div>
               <div>
                 <p className="font-hud text-[10px] uppercase tracking-[0.35em] text-gold">
-                  Campeão · Lugar de Honra
+                  Seu número 1
                 </p>
                 <p className="font-display text-2xl leading-tight">{champion.title}</p>
                 <p className="text-xs text-muted-foreground">{animeMeta(champion)}</p>
@@ -481,7 +500,7 @@ export function BlindRanking() {
                 onClick={image.retry}
                 className="h-auto min-h-9 whitespace-normal py-2"
               >
-                <RefreshCw /> Tentar de novo
+                <RefreshCw /> Gerar imagem de novo
               </Button>
             ) : (
               <Button
@@ -491,7 +510,7 @@ export function BlindRanking() {
                 className="h-auto min-h-9 whitespace-normal py-2"
               >
                 {image.busy || !image.blob ? <Loader2 className="animate-spin" /> : <ImageDown />}
-                Exportar Ranking em Imagem
+                Baixar imagem
               </Button>
             )}
             <Button
@@ -499,11 +518,11 @@ export function BlindRanking() {
               onClick={handleCopy}
               className="h-auto min-h-9 whitespace-normal py-2"
             >
-              <Copy /> Copiar Texto do Ranking
+              <Copy /> Copiar como texto
             </Button>
           </div>
           <Button variant="hot" className="w-full" onClick={backToSetup}>
-            <RotateCcw /> Reiniciar Jogo
+            <RotateCcw /> Jogar de novo
           </Button>
 
           {showResult && complete && (
@@ -513,6 +532,22 @@ export function BlindRanking() {
           )}
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={confirmRestart} onOpenChange={setConfirmRestart}>
+        <AlertDialogContent className="glass-strong">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Recomeçar a rodada?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Você já colocou {placed} {placed === 1 ? "anime" : "animes"} no ranking. Se recomeçar,
+              essa rodada é descartada e não vai para o histórico.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Continuar jogando</AlertDialogCancel>
+            <AlertDialogAction onClick={backToSetup}>Recomeçar</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

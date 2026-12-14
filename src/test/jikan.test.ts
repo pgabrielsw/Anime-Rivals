@@ -81,13 +81,13 @@ describe("MyAnimeList mapping", () => {
 
 describe("Ranking filters", () => {
   it("offers the four requested filters with the right endpoints", () => {
-    expect(RANKING_FILTERS.top.label).toBe("Mais Populares da História");
+    expect(RANKING_FILTERS.top.label).toBe("Os mais populares de todos os tempos");
     expect(RANKING_FILTERS.top.paths[0]).toMatch(/^\/top\/anime/);
-    expect(RANKING_FILTERS.season.label).toBe("Em Exibição / Temporada Atual");
+    expect(RANKING_FILTERS.season.label).toBe("Temporada atual");
     expect(RANKING_FILTERS.season.paths[0]).toMatch(/^\/seasons\/now/);
-    expect(RANKING_FILTERS.action.label).toBe("Animes de Ação/Shounen");
+    expect(RANKING_FILTERS.action.label).toBe("Ação e shounen");
     expect(RANKING_FILTERS.action.paths[0]).toContain("genres=1,27");
-    expect(RANKING_FILTERS.retro.label).toBe("Animes Retrô (Anos 90/2000)");
+    expect(RANKING_FILTERS.retro.label).toBe("Retrô: anos 90 e 2000");
     expect(RANKING_FILTERS.retro.paths[0]).toContain("start_date=1990-01-01");
     expect(RANKING_FILTERS.retro.paths[0]).toContain("end_date=2009-12-31");
   });

@@ -50,16 +50,16 @@ export function useReactions() {
         await setReaction(user.id, item.id, next);
         toast.success(
           next === "agree"
-            ? "Voto computado: 👍 Concordo"
+            ? "👍 Você concorda"
             : next === "disagree"
-              ? "Voto computado: 👎 Discordo"
-              : "Voto removido",
+              ? "👎 Você discorda"
+              : "Reação desfeita",
           { id: "reaction", description: item.anime.title, duration: 2000 },
         );
       } catch {
         for (const [listKey, data] of lists) queryClient.setQueryData(listKey, data);
         queryClient.setQueryData<ReactionMap>(key, before);
-        toast.error("Não deu para registrar sua reação. Tente de novo.");
+        toast.error("Sua reação não foi registrada. Tente de novo.");
       } finally {
         setPending(null);
       }

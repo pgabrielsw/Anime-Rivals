@@ -45,7 +45,9 @@ export function HotTakes() {
     playPop(take.rating);
     toast.success(isUpdate ? "Opinião atualizada" : "Opinião salva 🔥", {
       description:
-        store.mode === "cloud" ? `${take.anime.title} · salva na sua conta` : take.anime.title,
+        store.mode === "cloud"
+          ? `${take.anime.title} · já aparece no feed da comunidade`
+          : `${take.anime.title} · salva neste navegador`,
     });
     void store.save(take).then((ok) => {
       if (!ok)
@@ -61,10 +63,10 @@ export function HotTakes() {
     playClick();
     void store.remove(animeId).then((ok) => {
       if (!ok) {
-        toast.error("Não deu para excluir agora. Tente de novo.");
+        toast.error("Não deu para apagar agora. Tente de novo.");
         return;
       }
-      toast("Opinião excluída", {
+      toast("Opinião apagada", {
         description: removed.anime.title,
         action: { label: "Desfazer", onClick: () => void store.save(removed) },
       });
@@ -101,7 +103,7 @@ export function HotTakes() {
             <div className="mb-4 flex items-center justify-between">
               <h2 id="my-takes" className="flex items-center gap-2 font-display text-lg uppercase">
                 <Flame className="h-5 w-5 text-neon-pink drop-shadow-[0_0_8px_var(--neon-pink)]" />
-                <span className="text-neon">Minhas Opiniões</span>
+                <span className="text-neon">Minhas opiniões</span>
                 {store.mode === "cloud" && (
                   <Cloud className="h-4 w-4 text-highlight" aria-label="Salvas na sua conta" />
                 )}
@@ -128,7 +130,11 @@ export function HotTakes() {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtrar por tag">
+                <div
+                  className="flex flex-wrap gap-1.5"
+                  role="group"
+                  aria-label="Filtrar por etiqueta"
+                >
                   <FilterChip active={tagFilter === "all"} onClick={() => setTagFilter("all")}>
                     Todas · {all.length}
                   </FilterChip>
@@ -161,21 +167,21 @@ export function HotTakes() {
               </div>
             ) : all.length === 0 ? (
               <div className="rounded-xl border border-dashed border-glass-border p-6 text-center scanlines">
-                <p className="font-bold">Nenhuma opinião ainda.</p>
+                <p className="font-bold">Nada por aqui ainda.</p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Pesquise um anime, dê uma nota e solte o verbo.
+                  Escolha um anime ao lado, dê uma nota e solte o verbo.
                 </p>
               </div>
             ) : list.length === 0 ? (
               <div className="rounded-xl border border-dashed border-glass-border p-5 text-center">
-                <p className="text-sm text-muted-foreground">Nenhuma opinião com essa tag.</p>
+                <p className="text-sm text-muted-foreground">Nenhuma opinião com essa etiqueta.</p>
                 <Button
                   variant="link"
                   size="sm"
                   onClick={() => setTagFilter("all")}
                   className="text-highlight"
                 >
-                  Ver todos
+                  Ver todas
                 </Button>
               </div>
             ) : (
@@ -213,7 +219,7 @@ export function HotTakes() {
                             <Pencil />
                           </IconAction>
                           <IconAction
-                            label={`Gerar card de hot take de ${anime.title}`}
+                            label={`Compartilhar opinião sobre ${anime.title}`}
                             onClick={() => setSharingId(anime.id)}
                           >
                             <ImageDown />

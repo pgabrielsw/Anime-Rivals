@@ -89,8 +89,8 @@ export function CommunityFeed() {
 
   const handleReact = (item: FeedItem, type: ReactionType) => {
     if (!user) {
-      toast("Entre para reagir às opiniões", {
-        description: "Entre com seu e-mail e senha — leva dois segundos.",
+      toast("Entre para dar sua opinião sobre essa", {
+        description: "Criar conta leva menos de um minuto.",
         action: { label: "Entrar", onClick: () => void navigate({ to: "/auth" }) },
       });
       return;
@@ -107,7 +107,7 @@ export function CommunityFeed() {
         <div>
           <h2 className="flex items-center gap-2 font-display text-2xl uppercase sm:text-3xl">
             <Users className="h-6 w-6 text-highlight" /> Feed da{" "}
-            <span className="text-neon">Comunidade</span>
+            <span className="text-neon">comunidade</span>
           </h2>
           <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
             <span
@@ -119,7 +119,7 @@ export function CommunityFeed() {
               )}
               aria-hidden
             />
-            {live ? "Ao vivo" : "Conectando…"} · as opiniões mais quentes de todo mundo.
+            {live ? "Ao vivo" : "Conectando…"} · o que a galera anda falando de anime.
           </p>
         </div>
         <div
@@ -159,7 +159,7 @@ export function CommunityFeed() {
       {ready && !user && (
         <GuestBanner
           title="Entre na conversa"
-          message="Entre com seu e-mail e senha para reagir e publicar suas opiniões aqui no feed."
+          message="Com uma conta você concorda, discorda e publica suas próprias opiniões aqui."
         />
       )}
 
@@ -168,7 +168,7 @@ export function CommunityFeed() {
           error={feed.error}
           onRetry={() => void feed.refetch()}
           title="O feed não carregou"
-          message="Não conseguimos buscar as opiniões da comunidade agora. Tente de novo."
+          message="As opiniões da comunidade não chegaram agora. Tente de novo em instantes."
         />
       ) : feed.isPending ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -179,8 +179,8 @@ export function CommunityFeed() {
       ) : items.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-glass-border p-10 text-center scanlines">
           <Flame className="h-10 w-10 text-neon-pink" />
-          <p className="font-bold">Ninguém soltou uma opinião ainda.</p>
-          <p className="text-sm text-muted-foreground">Seja a primeira treta da comunidade!</p>
+          <p className="font-bold">O feed ainda está vazio.</p>
+          <p className="text-sm text-muted-foreground">Que tal começar a primeira treta?</p>
           <Button asChild variant="hot" size="sm">
             <Link to="/" search={{ tab: "opinioes" }}>
               <Flame /> Dar minha opinião

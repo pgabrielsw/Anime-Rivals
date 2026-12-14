@@ -60,12 +60,12 @@ export function HotTakeEditDialog({ anime, take, onOpenChange, onSave, onDelete,
       <DialogContent className="glass-strong shadow-neon sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="font-display text-2xl uppercase">
-            {editing ? "Editar" : "Sua"} <span className="text-neon">Opinião</span>
+            {editing ? "Editar" : "Sua"} <span className="text-neon">opinião</span>
           </DialogTitle>
           <DialogDescription>
             {editing
-              ? "Mude a nota, a opinião ou o comentário."
-              : "Dê a nota, escolha a tag e solte o verbo."}
+              ? "Mudou de ideia? Ajuste o que quiser."
+              : "Dê uma nota, defina em uma palavra e, se quiser, diga por quê."}
           </DialogDescription>
         </DialogHeader>
 
@@ -115,16 +115,18 @@ export function HotTakeEditDialog({ anime, take, onOpenChange, onSave, onDelete,
                       onShare(anime.id);
                     }}
                   >
-                    <ImageDown /> Gerar card
+                    <ImageDown /> Compartilhar
                   </Button>
                 </div>
               ) : (
-                <span />
+                <span className="text-xs text-muted-foreground">
+                  {canSave ? "" : rating === "" ? "Falta a nota." : "Falta escolher a palavra."}
+                </span>
               )}
               <Button type="submit" variant="hot" size="sm" disabled={!canSave}>
                 {editing ? (
                   <>
-                    <Save /> Salvar alterações
+                    <Save /> Salvar
                   </>
                 ) : (
                   <>

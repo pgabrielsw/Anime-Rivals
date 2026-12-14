@@ -20,8 +20,8 @@ export function RoundSaveStatus({
   if (state === "guest") {
     return (
       <GuestBanner
-        title="Guarde esse Top 10"
-        message="Entre ou crie uma conta e este ranking vai direto para o seu histórico."
+        title="Quer guardar esse Top 10?"
+        message="Entre ou crie uma conta e ele vai direto para o seu histórico — nada se perde."
       />
     );
   }
@@ -52,7 +52,7 @@ export function RoundSaveStatus({
         <>
           <span className="text-neon-pink">Não deu para salvar no histórico.</span>
           <Button variant="ghost" size="sm" onClick={onRetry} className="h-7 text-highlight">
-            <RefreshCw /> Tentar Novamente
+            <RefreshCw /> Tentar de novo
           </Button>
         </>
       )}

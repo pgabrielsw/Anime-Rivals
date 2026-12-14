@@ -2,6 +2,17 @@ import { useState } from "react";
 import { ChevronDown, Crown, Trash2 } from "lucide-react";
 
 import { CoverImage } from "@/components/CoverImage";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import type { SavedRanking } from "@/lib/cloud-records";
@@ -40,10 +51,10 @@ export function RankingHistoryItem({
               <Crown className="absolute -right-1.5 -top-2 h-4 w-4 text-gold drop-shadow-[0_0_6px_var(--gold)]" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="font-hud text-[10px] uppercase tracking-widest text-gold">Campeão</p>
+              <p className="font-hud text-[10px] uppercase tracking-widest text-gold">Nº 1</p>
               <p className="truncate font-bold">{champion.title}</p>
               <p className="truncate text-xs text-muted-foreground">
-                {ranking.filter ? RANKING_FILTERS[ranking.filter].label : "Ranking às Cegas"} ·{" "}
+                {ranking.filter ? RANKING_FILTERS[ranking.filter].label : "Ranking às cegas"} ·{" "}
                 {dateTimeFmt.format(new Date(ranking.createdAt))}
               </p>
             </div>
@@ -56,15 +67,36 @@ export function RankingHistoryItem({
             />
           </CollapsibleTrigger>
           {onDelete && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7 shrink-0 text-muted-foreground hover:bg-destructive/15 hover:text-destructive"
-              onClick={onDelete}
-              aria-label={`Excluir ranking com ${champion.title} em 1º`}
-            >
-              <Trash2 />
-            </Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 shrink-0 text-muted-foreground hover:bg-destructive/15 hover:text-destructive"
+                  aria-label={`Apagar ranking com ${champion.title} em 1º`}
+                >
+                  <Trash2 />
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent className="glass-strong">
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Apagar esse ranking?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    O Top 10 com {champion.title} em 1º lugar sai do seu histórico e do seu perfil
+                    público. Não dá para desfazer.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Manter</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={onDelete}
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  >
+                    Apagar
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           )}
         </div>
         <CollapsibleContent>

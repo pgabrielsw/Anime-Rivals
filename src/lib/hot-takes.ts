@@ -83,8 +83,8 @@ export function saveHotTakes(storage: Pick<Storage, "setItem">, takes: HotTakeMa
 
 export const TAKE_SORTS = {
   recent: "Mais recentes",
-  highest: "Maior Nota",
-  lowest: "Menor Nota",
+  highest: "Maior nota",
+  lowest: "Menor nota",
 } as const;
 
 export type TakeSort = keyof typeof TAKE_SORTS;

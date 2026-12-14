@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 /** Invites visitors to create an account so their data is kept in the cloud. */
 export function GuestBanner({
   title = "Modo visitante",
-  message = "Suas opiniões ficam só neste navegador. Crie uma conta para guardá-las na nuvem e não perder nada.",
+  message = "Suas opiniões estão salvas só neste navegador. Crie uma conta para não perder nada e publicar no feed.",
   className,
 }: {
   title?: string;
@@ -28,7 +28,7 @@ export function GuestBanner({
       </div>
       <Button asChild variant="hot" size="sm" className="shrink-0">
         <Link to="/auth">
-          <LogIn /> Entrar / Cadastrar
+          <LogIn /> Entrar ou criar conta
         </Link>
       </Button>
     </div>

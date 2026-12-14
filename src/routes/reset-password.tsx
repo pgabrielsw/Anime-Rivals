@@ -4,8 +4,8 @@ import { ArrowLeft, CheckCircle2, KeyRound, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { NeonSpinner } from "@/components/ApiStatus";
+import { PasswordInput } from "@/components/auth/PasswordInput";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { validatePasswordReset } from "@/lib/auth-validation";
@@ -68,8 +68,8 @@ function ResetPasswordPage() {
     if (invalid) {
       setError(
         invalid === "password"
-          ? "A nova senha deve ter pelo menos 6 caracteres."
-          : "As senhas não coincidem.",
+          ? "A senha nova precisa ter pelo menos 6 caracteres."
+          : "As duas senhas não estão iguais.",
       );
       return;
     }
@@ -79,11 +79,13 @@ function ResetPasswordPage() {
     try {
       const { error: updateError } = await supabase.auth.updateUser({ password });
       if (updateError) {
-        setError("Não foi possível salvar a nova senha. Abra novamente o link enviado por e-mail.");
+        setError(
+          "Não deu para salvar a senha nova. Abra de novo o link do e-mail ou peça um link novo.",
+        );
         return;
       }
       setState("done");
-      toast.success("Senha redefinida com sucesso!");
+      toast.success("Senha nova salva!");
     } finally {
       setBusy(false);
     }
@@ -97,24 +99,27 @@ function ResetPasswordPage() {
           search={{}}
           className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-highlight"
         >
-          <ArrowLeft className="h-4 w-4" /> Voltar ao app
+          <ArrowLeft className="h-4 w-4" /> Voltar para o app
         </Link>
         <div className="glow-frame rounded-2xl">
           <div className="glass-strong rounded-[calc(1rem-2px)] border-0 p-6 text-center sm:p-8">
             <KeyRound className="mx-auto h-10 w-10 text-highlight" aria-hidden />
             <h1 className="mt-4 font-display text-2xl uppercase">
-              Nova <span className="text-neon">senha</span>
+              Senha <span className="text-neon">nova</span>
             </h1>
 
-            {state === "checking" && <NeonSpinner label="Validando seu link…" className="py-10" />}
+            {state === "checking" && <NeonSpinner label="Conferindo seu link…" className="py-10" />}
 
             {state === "invalid" && (
               <div className="mt-5">
                 <p className="text-sm text-muted-foreground">
-                  Este link é inválido ou expirou. Solicite uma nova recuperação de senha.
+                  Esse link não vale mais — ele expira rápido e só funciona uma vez. Peça um novo e
+                  a gente manda na hora.
                 </p>
                 <Button asChild variant="hot" className="mt-5 w-full">
-                  <Link to="/auth">Recuperar minha senha</Link>
+                  <Link to="/auth" search={{ modo: "recuperar" }}>
+                    Pedir um link novo
+                  </Link>
                 </Button>
               </div>
             )}
@@ -123,28 +128,30 @@ function ResetPasswordPage() {
               <div className="mt-5">
                 <CheckCircle2 className="mx-auto h-10 w-10 text-tag-acclaim" aria-hidden />
                 <p className="mt-3 text-sm text-muted-foreground">
-                  Sua senha foi alterada. Você já pode voltar ao Anime Rivals.
+                  Pronto! Sua senha foi trocada e você já está conectado.
                 </p>
                 <Button asChild variant="hot" className="mt-5 w-full">
                   <Link to="/" search={{}}>
-                    Voltar ao Anime Rivals
+                    Ir para o Anime Rivals
                   </Link>
                 </Button>
               </div>
             )}
 
             {state === "ready" && (
-              <form className="mt-6 space-y-4 text-left" onSubmit={(event) => void handleSubmit(event)}>
+              <form
+                className="mt-6 space-y-4 text-left"
+                onSubmit={(event) => void handleSubmit(event)}
+              >
                 <p className="text-sm text-muted-foreground">
-                  Digite e confirme a nova senha da sua conta.
+                  Escolha uma senha nova para sua conta. Pelo menos 6 caracteres.
                 </p>
                 <div className="space-y-2">
-                  <Label htmlFor="new-password">Nova senha</Label>
-                  <Input
+                  <Label htmlFor="new-password">Senha nova</Label>
+                  <PasswordInput
                     id="new-password"
-                    type="password"
                     autoComplete="new-password"
-                    placeholder="Mínimo de 6 caracteres"
+                    placeholder="Pelo menos 6 caracteres"
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     disabled={busy}
@@ -152,12 +159,11 @@ function ResetPasswordPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="confirm-new-password">Confirme a nova senha</Label>
-                  <Input
+                  <Label htmlFor="confirm-new-password">Repita a senha nova</Label>
+                  <PasswordInput
                     id="confirm-new-password"
-                    type="password"
                     autoComplete="new-password"
-                    placeholder="Digite a senha novamente"
+                    placeholder="Só para garantir"
                     value={confirmPassword}
                     onChange={(event) => setConfirmPassword(event.target.value)}
                     disabled={busy}
@@ -165,13 +171,16 @@ function ResetPasswordPage() {
                   />
                 </div>
                 {error && (
-                  <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+                  <p
+                    role="alert"
+                    className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+                  >
                     {error}
                   </p>
                 )}
                 <Button type="submit" variant="hot" size="lg" className="w-full" disabled={busy}>
                   {busy && <Loader2 className="animate-spin" />}
-                  {busy ? "Salvando…" : "Salvar nova senha"}
+                  {busy ? "Salvando…" : "Salvar senha nova"}
                 </Button>
               </form>
             )}
