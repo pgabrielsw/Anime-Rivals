@@ -156,3 +156,7 @@ As variáveis de servidor ficam nos *secrets* do Worker (`npx wrangler secret pu
 Desenvolvido por **Pablo Gabriel** — [LinkedIn](https://www.linkedin.com/in/pgabrielsw)
 
 Dados de anime do [MyAnimeList](https://myanimelist.net), via [Tenrai](https://tenrai.org).
+
+## Licença
+
+Distribuído sob a [Licença MIT](LICENSE). Veja o arquivo [LICENSE](LICENSE) para os termos completos.
