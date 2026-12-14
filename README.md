@@ -113,7 +113,7 @@ bun run dev            # http://localhost:8080
 
 ### Configurando o Supabase
 
-1. Crie um projeto vazio e rode `supabase/migrations/0001_initial_schema.sql` no SQL Editor.
+1. Crie um projeto vazio e rode, em ordem, os arquivos de `supabase/migrations/` no SQL Editor.
 2. Em **Authentication → URL Configuration**, defina o *Site URL* como o endereço público do app e adicione `/reset-password` às URLs de redirecionamento.
 3. Cole os modelos de e-mail de `supabase/templates/` (o [README da pasta](supabase/templates/README.md) explica cada um).
 

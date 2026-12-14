@@ -79,12 +79,25 @@ export async function fetchHotTakes(userId: string): Promise<HotTakeMap> {
   return rowsToTakeMap(data ?? []);
 }
 
+/**
+ * The signed-in user's id, sent explicitly on every insert so writes never
+ * depend on a `default auth.uid()` in the database (RLS still checks it).
+ */
+async function requireUserId(what: string): Promise<string> {
+  const { data } = await supabase.auth.getSession();
+  const id = data.session?.user.id;
+  if (!id) fail({ message: "not signed in" }, what);
+  return id;
+}
+
 export async function upsertHotTakes(
   takes: Omit<HotTake, "updatedAt">[],
   { keepExisting = false } = {},
 ) {
   if (takes.length === 0) return;
-  const { error } = await supabase.from("hot_takes").upsert(takes.map(takeToRow), {
+  const userId = await requireUserId("Não deu para salvar a opinião");
+  const rows = takes.map((take) => ({ ...takeToRow(take), user_id: userId }));
+  const { error } = await supabase.from("hot_takes").upsert(rows, {
     onConflict: "user_id,anime_id",
     ignoreDuplicates: keepExisting,
   });
@@ -150,7 +163,10 @@ export async function fetchPublicProfile(userId: string): Promise<Profile | null
 }
 
 export async function saveRanking(data: RankingData) {
-  const { error } = await supabase.from("blind_rankings").insert({ ranking_data: data });
+  const userId = await requireUserId("Não deu para salvar o ranking");
+  const { error } = await supabase
+    .from("blind_rankings")
+    .insert({ user_id: userId, ranking_data: data });
   if (error) fail(error, "Não deu para salvar o ranking");
 }
 
