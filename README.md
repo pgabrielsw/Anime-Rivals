@@ -60,7 +60,7 @@ Ao terminar, o Top 10 vai para o histórico e pode virar imagem ou texto para co
 | E-mail | Resend (recuperação de senha) e modelos próprios no Supabase Auth |
 | Imagens | html2canvas-pro (cards de compartilhamento), canvas-confetti |
 | Testes | Vitest + Testing Library |
-| Deploy | Cloudflare Workers (build com Nitro) |
+| Deploy | Vercel (build com Nitro; também gera Cloudflare Workers fora da Vercel) |
 
 ## Como funciona por dentro
 
@@ -122,7 +122,7 @@ bun run dev            # http://localhost:8080
 | Comando | O que faz |
 | --- | --- |
 | `bun run dev` | Servidor de desenvolvimento |
-| `bun run build` | Build de produção para Cloudflare Workers (saída em `.output/`) |
+| `bun run build` | Build de produção (na Vercel: `.vercel/output/`; fora dela: Worker da Cloudflare em `.output/`) |
 | `bun run preview` | Visualiza o build localmente |
 | `bun run test` | Roda os testes |
 | `bun run lint` | ESLint |
@@ -130,15 +130,26 @@ bun run dev            # http://localhost:8080
 
 ## Deploy
 
-O build gera um Worker da Cloudflare em `.output/`. Com o [Wrangler](https://developers.cloudflare.com/workers/wrangler/) autenticado:
+### Vercel (produção)
+
+O site está publicado na Vercel. Ao rodar o build lá, o Nitro detecta o ambiente e gera
+`.vercel/output`, que a Vercel publica sozinha — não é preciso configurar pasta de saída.
+
+1. Importe o repositório na Vercel (o comando de build padrão, `bun run build`, já serve).
+2. Em **Settings → Environment Variables**, cadastre todas as variáveis da tabela acima.
+3. Aponte o domínio para o projeto em **Settings → Domains**.
+
+### Cloudflare Workers (alternativa)
+
+Fora da Vercel, o build gera um Worker da Cloudflare em `.output/`. Com o
+[Wrangler](https://developers.cloudflare.com/workers/wrangler/) autenticado:
 
 ```sh
 bun run build
 npx wrangler deploy
 ```
 
-As variáveis de servidor (`SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY` etc.) ficam nos *secrets* do Worker
-(`npx wrangler secret put NOME`).
+As variáveis de servidor ficam nos *secrets* do Worker (`npx wrangler secret put NOME`).
 
 ## Autor
 

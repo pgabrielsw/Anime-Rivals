@@ -32,12 +32,13 @@ export default defineConfig(({ command }) => ({
       // src/server.ts wraps the SSR handler to render a friendly error page.
       server: { entry: "server" },
     }),
-    // Production build targets Cloudflare Workers (deploy with `npx wrangler deploy`).
-    // The worker name is pinned so deploys keep updating the Worker behind the domain.
+    // Production server build. Nitro detects the host it runs on: on Vercel it emits
+    // `.vercel/output` (picked up automatically); anywhere else it falls back to a
+    // Cloudflare Worker in `.output/` (deploy with `npx wrangler deploy`).
     ...(command === "build"
       ? [
           nitro({
-            preset: "cloudflare-module",
+            defaultPreset: "cloudflare-module",
             cloudflare: { wrangler: { name: "pgabrielsw-blind-rank-anime-opinions" } },
           }),
         ]
