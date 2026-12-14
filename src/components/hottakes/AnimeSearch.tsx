@@ -96,7 +96,7 @@ export function AnimeSearch({ takes, onOpen, onShare }: Props) {
         </ResultGrid>
       ) : list.length === 0 ? (
         <div className="glass rounded-2xl p-8 text-center">
-          <p className="font-bold">Não achamos nenhum anime com esse nome.</p>
+          <p className="font-bold">Nenhum anime encontrado com esse nome.</p>
           <p className="mt-1 text-sm text-muted-foreground">
             Tente o título em inglês ou em japonês (ex.: “Shingeki no Kyojin”).
           </p>

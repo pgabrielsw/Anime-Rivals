@@ -15,7 +15,7 @@ const MODES: Record<RankingMode, { label: string; icon: LucideIcon; hint: string
   surpresa: {
     label: "Modo surpresa",
     icon: Shuffle,
-    hint: "A gente sorteia 10 animes e mostra um de cada vez. Você decide a posição sem saber o que vem depois — e não dá para mudar.",
+    hint: "10 animes são sorteados e aparecem um de cada vez. Você decide a posição sem saber o que vem depois — e não dá para mudar.",
   },
 };
 

@@ -60,7 +60,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           Algo deu errado por aqui
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          A falha foi do nosso lado, não sua. Tente de novo ou volte para o início.
+          Algo falhou no site — não foi nada que você fez. Tente de novo ou volte para o início.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -97,11 +97,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: "Seu Top 10 e opiniões de fã para fã sobre animes.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "/brand/og-image.png" },
+      { property: "og:image", content: "https://animerivals.pgabriel.com.br/brand/og-image.png" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "/brand/og-image.png" },
+      { name: "twitter:image", content: "https://animerivals.pgabriel.com.br/brand/og-image.png" },
       { name: "theme-color", content: "#0c0f16" },
     ],
     links: [

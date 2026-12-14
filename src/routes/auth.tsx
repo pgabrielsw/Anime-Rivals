@@ -54,7 +54,7 @@ const SUBTITLE: Record<AuthMode, string> = {
   login: "Que bom te ver de novo. Entre para continuar de onde parou.",
   signup: "Leva menos de um minuto. Suas opiniões e rankings ficam salvos na conta.",
   forgot:
-    "Sem problema. Digite o e-mail da sua conta e a gente manda um link para criar uma senha nova.",
+    "Sem problema. Digite o e-mail da sua conta e você recebe um link para criar uma senha nova.",
 };
 
 const SUBMIT_LABEL: Record<AuthMode, { idle: string; busy: string }> = {
@@ -89,7 +89,7 @@ function authErrorMessage(error: { code?: string | undefined; message: string })
     case "invalid_credentials":
       return "E-mail ou senha não conferem. Tente de novo ou redefina a senha.";
     case "email_not_confirmed":
-      return "Falta só confirmar seu e-mail. Abra o link que enviamos quando você criou a conta.";
+      return "Falta só confirmar seu e-mail. Abra o link enviado quando você criou a conta.";
     case "user_already_exists":
       return "Já existe uma conta com esse e-mail. É só entrar com sua senha.";
     case "over_email_send_rate_limit":
@@ -98,7 +98,7 @@ function authErrorMessage(error: { code?: string | undefined; message: string })
     case "weak_password":
       return "Essa senha é fácil de adivinhar. Tente uma mais forte, com pelo menos 6 caracteres.";
     default:
-      return "Algo deu errado do nosso lado. Tente de novo em instantes.";
+      return "Algo deu errado no site. Tente de novo em instantes.";
   }
 }
 
@@ -147,7 +147,7 @@ function AuthPage() {
       });
       if (error) toast.error(authErrorMessage(error));
       else
-        toast.success("Enviamos de novo", { description: `Confira a caixa de entrada de ${to}.` });
+        toast.success("E-mail reenviado", { description: `Confira a caixa de entrada de ${to}.` });
     } finally {
       setResending(false);
     }
@@ -202,7 +202,7 @@ function AuthPage() {
           setFeedback({
             kind: "success",
             title: "Falta só confirmar",
-            text: `Mandamos um link para ${cleanEmail}. Abra o e-mail, clique em confirmar e pronto — sua conta está ativa. Não chegou? Olhe a caixa de spam.`,
+            text: `Um link de confirmação foi enviado para ${cleanEmail}. Abra o e-mail, clique em confirmar e pronto — sua conta está ativa. Não chegou? Olhe a caixa de spam.`,
           });
           return;
         }

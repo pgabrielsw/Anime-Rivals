@@ -19,7 +19,7 @@ export function renderErrorPage(): string {
   <body>
     <div class="card">
       <h1>Algo deu errado por aqui</h1>
-      <p>A falha foi do nosso lado, não sua. Tente de novo ou volte para o início.</p>
+      <p>Algo falhou no site — não foi nada que você fez. Tente de novo ou volte para o início.</p>
       <div class="actions">
         <button class="primary" onclick="location.reload()">Tentar de novo</button>
         <a class="secondary" href="/">Voltar para o início</a>

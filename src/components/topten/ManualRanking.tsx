@@ -410,7 +410,7 @@ function AnimePicker({
         </div>
       ) : list.length === 0 ? (
         <p className="rounded-xl border border-dashed border-glass-border p-5 text-center text-sm text-muted-foreground">
-          Não achamos nenhum anime com esse nome. Tente o título em inglês ou em japonês.
+          Nenhum anime encontrado com esse nome. Tente o título em inglês ou em japonês.
         </p>
       ) : (
         <ul

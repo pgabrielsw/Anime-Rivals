@@ -27,7 +27,7 @@ export const Route = createFileRoute("/")({
   },
   head: () => ({
     meta: [
-      { title: "Anime Rivals — Seu Top 10 e opiniões de fã para fã" },
+      { title: "Anime Rivals" },
       {
         name: "description",
         content:
@@ -153,8 +153,8 @@ function Index() {
         <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex flex-col gap-1">
             <p>
-              <span className="font-display uppercase text-foreground">Anime Rivals</span> · feito
-              por fãs, para trocar opiniões sobre anime.
+              <span className="font-display uppercase text-foreground">Anime Rivals</span> · um
+              lugar para fãs trocarem opiniões sobre anime.
             </p>
             <p className="flex items-center gap-1.5">
               Desenvolvido por <span className="font-bold text-foreground">Pablo Gabriel</span>

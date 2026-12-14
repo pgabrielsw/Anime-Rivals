@@ -36,8 +36,8 @@ export function CloudSync() {
           if (fresh.length > 0) {
             toast.success(
               fresh.length === 1
-                ? "Trouxemos 1 opinião que você deu antes de entrar"
-                : `Trouxemos ${fresh.length} opiniões que você deu antes de entrar`,
+                ? "A opinião que você deu antes de entrar agora está na sua conta"
+                : `As ${fresh.length} opiniões que você deu antes de entrar agora estão na sua conta`,
             );
           }
         } catch (err) {

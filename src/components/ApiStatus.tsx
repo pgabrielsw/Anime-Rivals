@@ -57,7 +57,7 @@ export function RateLimitNotice() {
         className="h-4 w-4 animate-spin text-highlight [animation-duration:2s]"
         aria-hidden
       />
-      Muita gente buscando anime agora — já já a gente tenta de novo…
+      Muita gente buscando anime agora — tentando de novo em instantes…
     </div>
   );
 }

@@ -24,9 +24,9 @@ export function RoundSetup({
   return (
     <div className="animate-rise-in flex flex-col gap-4">
       <p className="text-sm text-muted-foreground">
-        Escolha de onde vêm os animes. A gente sorteia{" "}
-        <strong className="text-foreground">10</strong> do MyAnimeList e mostra um de cada vez —
-        você decide a posição sem saber quais vêm depois.
+        Escolha de onde vêm os animes. São sorteados <strong className="text-foreground">10</strong>{" "}
+        do MyAnimeList, que aparecem um de cada vez — você decide a posição sem saber quais vêm
+        depois.
       </p>
       <div role="radiogroup" aria-label="De onde vêm os animes" className="grid gap-2">
         {RANKING_FILTER_IDS.map((id) => {

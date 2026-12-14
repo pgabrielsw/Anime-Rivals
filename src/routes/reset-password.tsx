@@ -121,7 +121,7 @@ function ResetPasswordPage() {
               <div className="mt-5">
                 <p className="text-sm text-muted-foreground">
                   Esse link não vale mais — ele expira rápido e só funciona uma vez. Peça um novo e
-                  a gente manda na hora.
+                  ele chega na hora.
                 </p>
                 <Button asChild variant="hot" className="mt-5 w-full">
                   <Link to="/auth" search={{ modo: "recuperar" }}>

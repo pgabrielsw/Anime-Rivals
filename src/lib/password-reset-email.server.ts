@@ -84,15 +84,15 @@ export function buildPasswordResetEmail(args: {
     <tr><td style="height:4px;background:#d9252b;border-radius:16px 16px 0 0;font-size:0;line-height:0;">&nbsp;</td></tr>
     <tr><td style="padding:32px 32px 8px;">
       ${logo}
-      <h1 style="margin:0 0 16px;font-size:24px;line-height:1.3;color:#ffffff;">Vamos criar uma senha nova?</h1>
-      ${p(`Recebemos um pedido para redefinir a senha da conta ${email} no Anime Rivals.`)}
+      <h1 style="margin:0 0 16px;font-size:24px;line-height:1.3;color:#ffffff;">Hora de criar uma senha nova</h1>
+      ${p(`Chegou um pedido para redefinir a senha da conta ${email} no Anime Rivals.`)}
       ${p("É só clicar no botão e escolher a nova:")}
       <table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 24px;"><tr><td style="border-radius:999px;background:#d9252b;">
         <a href="${href}" style="display:inline-block;padding:14px 28px;font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:999px;">Redefinir minha senha</a>
       </td></tr></table>
       ${small("Por segurança, o link expira em pouco tempo e só funciona uma vez.")}
       ${small("Não pediu isso? Pode ignorar este e-mail — sua senha continua a mesma.")}
-      <p style="margin:24px 0 0;font-size:15px;line-height:1.6;color:#d6d9e0;">Até a próxima rodada,<br>Equipe Anime Rivals</p>
+      <p style="margin:24px 0 0;font-size:15px;line-height:1.6;color:#d6d9e0;">Até a próxima rodada,<br>Anime Rivals</p>
     </td></tr>
     <tr><td style="padding:24px 32px 32px;">
       <p style="margin:0;padding-top:20px;border-top:1px solid #1e2430;font-size:12px;line-height:1.6;color:#7b8290;">O botão não funcionou? Copie e cole este endereço no navegador:<br><a href="${href}" style="color:#ff6b6b;word-break:break-all;">${href}</a></p>
@@ -106,9 +106,9 @@ export function buildPasswordResetEmail(args: {
 </html>`;
 
   const text = [
-    "Vamos criar uma senha nova?",
+    "Hora de criar uma senha nova",
     "",
-    `Recebemos um pedido para redefinir a senha da conta ${to} no Anime Rivals.`,
+    `Chegou um pedido para redefinir a senha da conta ${to} no Anime Rivals.`,
     "É só abrir o link abaixo e escolher a nova:",
     "",
     actionLink,
@@ -117,7 +117,7 @@ export function buildPasswordResetEmail(args: {
     "Não pediu isso? Pode ignorar este e-mail — sua senha continua a mesma.",
     "",
     "Até a próxima rodada,",
-    "Equipe Anime Rivals",
+    "Anime Rivals",
     "",
     "Anime Rivals · Desenvolvido por Pablo Gabriel — https://www.linkedin.com/in/pgabrielsw",
   ].join("\n");
